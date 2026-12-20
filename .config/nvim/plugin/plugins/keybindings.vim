@@ -26,3 +26,5 @@ nnoremap <silent>L :BufferLineCycleNext<CR>
 " => ZenMode
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 nnoremap <silent>Z :ZenMode<CR>
+" Full screen: also zooms the tmux pane and hides the tmux status bar, until the next toggle
+nnoremap <silent><leader>z <Cmd>lua require("zen-mode").toggle({ plugins = { tmux = { enabled = true } } })<CR>

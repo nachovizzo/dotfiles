@@ -6,6 +6,10 @@ set updatetime=300
 set shortmess+=c
 
 let g:coc_snippet_next = '<tab>'
+" /usr/local/bin/node is a stale v18 that shadows Homebrew's; coc needs a newer node
+if executable('/opt/homebrew/bin/node')
+  let g:coc_node_path = '/opt/homebrew/bin/node'
+endif
 let g:coc_config_home = '~/.config/nvim/plugin/coc/.'
 let g:coc_global_extensions = [
       \'coc-clangd',

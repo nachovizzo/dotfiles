@@ -27,6 +27,6 @@ endfunction
 " => Inster Python debugger inline
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 function! functions#InsertIpdbLine()
-  let trace = expand("import ipdb; ipdb.sset_trace()")
+  let trace = expand("import ipdb; ipdb.set_trace()")
   execute "normal o".trace
 endfunction

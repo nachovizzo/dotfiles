@@ -1,0 +1,61 @@
+html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
+/* CursorLine, Cursor and Comment of xcodedark and xcodelight, as coc-explorer shows them in the terminal */
+body { --line: #2f3037; --cursor: #dfdfe0; --guide: #7f8c98; }
+body.vscode-light, body.vscode-high-contrast-light { --line: #ecf5ff; --cursor: #262626; --guide: #8a99a6; }
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--vscode-editor-background);
+  color: var(--vscode-editor-foreground);
+  font-family: var(--vscode-editor-font-family);
+  font-size: var(--vscode-editor-font-size);
+  letter-spacing: var(--letter-spacing);
+}
+body.side { background: var(--vscode-sideBar-background); }
+.side #tree { padding: 0; } /* the first row is level with the first line of the editor */
+[hidden] { display: none !important; }
+main { flex: 1; display: flex; min-height: 0; }
+#tree { flex: 1 1 0; min-width: 0; overflow-y: auto; padding: 4px 0; outline: none; }
+.row { display: flex; align-items: center; height: var(--line-height); line-height: var(--line-height); padding-right: 12px; white-space: pre; cursor: pointer; }
+.row.cursor { background: var(--line); }
+/* The cursor, over the arrow of a section, as the first column in the terminal */
+.bar { width: 1ch; align-self: stretch; margin-right: 4px; flex: none; text-align: center; letter-spacing: 0; }
+.section .bar { color: var(--vscode-terminal-ansiCyan); }
+.cursor .bar { background: var(--cursor); color: var(--vscode-editor-background); }
+/* One level of indentation. Its line hangs from the middle of the icon of the folder above */
+.indent { position: relative; width: 2ch; align-self: stretch; flex: none; }
+.pass::before, .end::before { content: ''; position: absolute; left: 7px; top: 0; height: 100%; width: 1px; background: var(--guide); }
+.end::before { height: 50%; }
+.end::after { content: ''; position: absolute; left: 7px; right: 3px; top: 50%; height: 1px; background: var(--guide); }
+.icon { width: 16px; height: 16px; margin-right: 5px; flex: none; line-height: 16px; text-align: center; }
+.glyph { font-family: 'theme-icons'; font-size: 15px; }
+.name { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+.dir .name { color: var(--vscode-terminal-ansiCyan); }
+.detail { color: var(--vscode-terminal-ansiGreen); }
+.size { color: var(--vscode-terminal-ansiMagenta); margin-left: auto; padding-left: 2ch; flex: none; }
+.note .name, .link .name { opacity: 0.7; font-style: italic; }
+.match { background: var(--vscode-editor-findMatchHighlightBackground); }
+
+/* Preview */
+/* Next to the preview, the tree is as wide as its longest name, or as the mouse left it */
+.previewing #tree { flex: none; width: var(--tree-width); min-width: 100px; max-width: 50%; }
+.previewing.resized #tree { max-width: calc(100% - 150px); }
+#divider { flex: none; width: 9px; margin: 0 -4px; z-index: 1; cursor: col-resize; touch-action: none; }
+#divider::before { content: ''; display: block; width: 1px; height: 100%; margin: 0 auto; background: var(--vscode-editorGroup-border, var(--vscode-panel-border)); }
+#divider:hover::before, #divider.dragging::before { width: 3px; background: var(--vscode-sash-hoverBorder, var(--guide)); }
+#preview { flex: 1 1 0; min-width: 0; overflow: hidden auto; padding: 4px 0; outline: none; }
+#preview::-webkit-scrollbar { display: none; }
+.previewing .size { display: none; }
+/* The file after its license. Its own padding replaces that of the pane, to show nothing of the license */
+.rest { box-sizing: border-box; min-height: calc(100% + 4px); padding-top: 4px; }
+.line { display: flex; min-height: var(--line-height); line-height: var(--line-height); white-space: pre; }
+.number { width: calc(var(--digits) * 1ch); margin: 0 2ch 0 1ch; flex: none; text-align: right; color: var(--vscode-editorLineNumber-foreground); user-select: none; }
+.entry { display: flex; align-items: center; height: var(--line-height); padding-left: 1ch; white-space: pre; }
+.picture { display: block; max-width: calc(100% - 4ch); max-height: calc(100% - 8px); margin: 0 auto; }
+.hint { padding-left: 1ch; line-height: var(--line-height); color: var(--vscode-editorLineNumber-foreground); }
+#path { padding: 4px 1ch 0; line-height: var(--line-height); color: var(--guide); white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+
+#prompt, #message { border-top: 1px solid var(--vscode-panel-border); padding: 6px 14px; }
+#prompt { display: flex; white-space: pre; }
+#message { color: var(--vscode-errorForeground); }
+#input { flex: 1; padding: 0; border: 0; outline: none; background: transparent; color: inherit; font: inherit; }
