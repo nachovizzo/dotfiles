@@ -26,7 +26,3 @@ let g:coc_explorer_global_presets = {
 let g:NERDCreateDefaultMappings = 0
 let g:NERDSpaceDelims = 1
 
-""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-" => gutentags disabled by defualt
-""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-let g:gutentags_enabled = 0

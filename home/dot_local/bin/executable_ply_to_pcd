@@ -1,4 +1,9 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# Its dependencies, installed by uv the first time it runs. open3d has no wheels for newer Pythons yet
+# /// script
+# requires-python = ">=3.10,<3.13"
+# dependencies = ["click", "open3d"]
+# ///
 import os
 
 import click

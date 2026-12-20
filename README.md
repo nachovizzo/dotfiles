@@ -12,10 +12,22 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/nachovizzo/dotfiles/main/i
 
 | Profile   | For                                    | Installs                                                       |
 | --------- | -------------------------------------- | -------------------------------------------------------------- |
-| `minimal` | robots and remote machines, no root    | dotfiles, Neovim with coc, zsh, tmux, git, fzf, rg, htop, tree |
+| `minimal` | robots and remote machines, no root    | dotfiles, Neovim with coc, uv, zsh, tmux, git, fzf, rg, htop, tree |
 | `dev`     | workstation, not ready yet             |                                                                |
 
 Without `--profile`, the install asks. `--branch NAME` installs another branch.
+
+## Python
+
+uv, and never the system's Python, which stays for ROS 2 and apt:
+
+| To                                   | Run                                                       |
+| ------------------------------------ | --------------------------------------------------------- |
+| install a Python command, like pipx  | `uv tool install ruff`                                    |
+| run one without installing it        | `uvx ruff check`                                          |
+| work on a project                    | `uv sync`, then `uv run ...`                              |
+| a script with its own dependencies   | `#!/usr/bin/env -S uv run --script`, see `ply_to_pcd`     |
+| a venv on the system Python (ROS 2)  | `uv venv --python /usr/bin/python3 --system-site-packages` |
 
 ## Test
 
@@ -27,8 +39,6 @@ test/docker.sh ubuntu:26.04 minimal
 
 - [ ] `dev` profile: Homebrew on macOS and Linux, after pixi in `PATH` on Linux so that ROS 2 keeps the system
       Python. Brewfile from the old package lists (in git history: `.config/yadm/packages`)
-- [ ] Neovim: nvim-treesitter is installed but never set up (no parsers), and telescope never loads the
-      fzf-native extension it builds. Configure both or remove them
 - [ ] `dev`: change the login shell to zsh (chsh)
 - [ ] CI: `dev` on macOS, Linux x86_64 and Linux arm64
 - [ ] Secrets: move the yadm archive to chezmoi's GPG encryption, `dev` only

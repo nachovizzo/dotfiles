@@ -1,14 +1,20 @@
 # Installed without root by pixi from conda-forge, into ~/.pixi. Each tool has its own environment, and only
-# the commands in `exposed` are put in ~/.pixi/bin, so the rest (node, compilers, python) never reach PATH.
+# the commands in `exposed` are put in ~/.pixi/bin, so the rest (node, python) never reach PATH.
 version = 1
 
-# Neovim and what its plugins need: node for coc, a compiler and make to build telescope-fzf-native and
-# treesitter parsers. Both profiles. Nothing is exposed: ~/.local/bin/nvim runs it without activating the
-# environment, so that node and the compilers do not reach PATH in :terminal either
+# Neovim and node for coc. Nothing is exposed: ~/.local/bin/nvim runs it without activating the environment, so
+# that node does not reach PATH in :terminal either. Both profiles
 [envs.nvim]
 channels = ["conda-forge"]
-dependencies = { nvim = "*", nodejs = "*", c-compiler = "*", make = "*", tree-sitter-cli = "*" }
+dependencies = { nvim = "*", nodejs = "*" }
 exposed = {}
+
+# Python: uv installs its own Pythons, Python tools and script dependencies, see ~/.config/uv/uv.toml. Both
+# profiles
+[envs.uv]
+channels = ["conda-forge"]
+dependencies = { uv = "*" }
+exposed = { uv = "uv", uvx = "uvx" }
 {{- if eq .profile "minimal" }}
 
 # Shell tools, minimal only

@@ -10,9 +10,9 @@ repo=$(cd "$(dirname "$0")/.." && pwd)
 docker run --rm ${DOCKER_PLATFORM:+--platform "$DOCKER_PLATFORM"} -v "$repo:/dotfiles:ro" \
   -e PROFILE="$profile" -e BRANCH="${DOTFILES_BRANCH:-}" "$image" sh -c '
   set -e
-  # What a bare server has. No git, zsh or tmux: the install brings them
+  # What a bare server has, with the system python3 that ROS 2 uses. No git, zsh or tmux: the install brings them
   apt-get update -qq >/dev/null
-  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq curl ca-certificates locales >/dev/null
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq curl ca-certificates locales python3 >/dev/null
   useradd -m -s /bin/bash robot
   if [ -n "$BRANCH" ]; then
     url=https://raw.githubusercontent.com/nachovizzo/dotfiles/$BRANCH/install.sh

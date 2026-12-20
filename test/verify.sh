@@ -18,7 +18,7 @@ quiet() { # the command must succeed without printing anything
   [ -z "$out" ] || { echo "$out"; return 1; }
 }
 
-for tool in chezmoi zsh tmux nvim git fzf rg; do
+for tool in chezmoi zsh tmux nvim git fzf rg uv ruff ipython black isort docformatter; do
   check "$tool is installed" command -v "$tool"
 done
 check "nvim starts without errors" quiet nvim --headless +'if v:errmsg != "" | echo v:errmsg | cquit | endif' +qa
@@ -50,8 +50,25 @@ not_from_pixi() { # commands that pixi must not put in PATH, outside of Neovim a
 }
 check "coc extensions are installed" coc_extensions_installed
 check "coc starts" coc_runs
-check "telescope-fzf-native is built" sh -c 'ls "$HOME"/.config/nvim/plugged/telescope-fzf-native.nvim/build/libfzf.*'
 check "pixi puts no python or node in PATH" not_from_pixi
+# Python: the system's python3 stays first in PATH, and everything of ours uses a Python from uv
+python3_is_system() {
+  [ -x /usr/bin/python3 ] || return 0
+  [ "$(command -v python3)" = /usr/bin/python3 ] || { echo "python3 is $(command -v python3)"; return 1; }
+}
+tools_use_uv_python() {
+  for tool in "$HOME"/.local/share/uv/tools/*/; do
+    python=$(readlink -f "$tool/bin/python")
+    case $python in "$HOME/.local/share/uv/python/"*) ;; *) echo "$tool uses $python"; return 1 ;; esac
+  done
+}
+scripts_resolve() { # their dependencies exist for this machine, without installing them
+  for script in ply_to_pcd visualize_ply; do uv tree --quiet --script "$HOME/.local/bin/$script" >/dev/null || return 1; done
+}
+check "python3 is the system's" python3_is_system
+check "Python tools use a Python from uv" tools_use_uv_python
+check "ruff runs" ruff --version
+check "Python scripts resolve" scripts_resolve
 check "zsh starts without output" quiet in_terminal zsh -i -c exit
 check "zsh has its theme and plugins" zsh_loaded
 if [ "$(uname -s)" = Linux ]; then

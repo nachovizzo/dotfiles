@@ -1,0 +1,5 @@
+# uv never uses the system Python: tools, projects and scripts get a Python that uv downloads into
+# ~/.local/share/uv/python. The system's python3 stays first in PATH, for ROS 2 and apt.
+# To build on the system Python anyway, name it, e.g. for ROS 2:
+#   uv venv --python /usr/bin/python3 --system-site-packages
+python-preference = "only-managed"

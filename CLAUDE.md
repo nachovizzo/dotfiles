@@ -19,8 +19,13 @@ file, the README, the tests and CI stay out of it.
 - **Packages**: pixi installs the `minimal` tools from conda-forge into `~/.pixi`, without root. Each tool has its own
   environment and only its command is exposed, so nothing else (python) lands in `PATH`.
 - **Neovim is the same in both profiles**, with every plugin and coc extension. It comes from pixi with node, a C
-  compiler and make in its own environment. `~/.local/bin/nvim` runs it without activating that environment, so
-  none of those reach `PATH`, not even in `:terminal`. coc gets node's full path in `plugin/coc/config.vim`.
+  in its own environment. `~/.local/bin/nvim` runs it without activating that environment, so node does not
+  reach `PATH`, not even in `:terminal`. coc gets node's full path in `plugin/coc/config.vim`. No plugins that
+  need building.
+- **Python: uv, never the system's.** `~/.config/uv/uv.toml` sets `only-managed`, so tools, projects and scripts
+  get a Python that uv downloads. The system `python3` stays first in `PATH` on Linux, for ROS 2 and apt; nothing
+  of ours may shadow it. Python commands are `uv tool install` (pipx's job), scripts declare their dependencies
+  inline (`#!/usr/bin/env -S uv run --script`). Never `pip install`.
 - **Downloads** (oh-my-zsh, zsh plugins) are chezmoi externals, in `home/.chezmoiexternal.toml`.
 - **Templates only where profiles or systems differ.** Prefer `.chezmoiignore` to skip a whole file over
   templating its content.
@@ -42,7 +47,8 @@ file, the README, the tests and CI stay out of it.
 - `home/.chezmoi.toml.tmpl`: asks the profile. `DOTFILES_PROFILE` answers it without a terminal.
 - `home/.chezmoiignore`: which files each profile skips.
 - `home/.chezmoiscripts/`: install steps. `run_onchange_` scripts run again when the hash in their comment changes.
-- `home/dot_pixi/manifests/pixi-global.toml.tmpl`: the pixi tools, Neovim's environment for both profiles.
+- `home/dot_pixi/manifests/pixi-global.toml.tmpl`: the pixi tools. Neovim and uv in both profiles.
+- `home/.chezmoiscripts/run_onchange_after_30-python-tools.sh`: the Python tools.
 - `test/docker.sh` and `test/verify.sh`: the install in a clean container, and its checks. CI runs both.
 - `.config/yadm/encrypt` and `.local/share/yadm/archive`: the old yadm secrets, not installed. To be moved to
   chezmoi encryption.
