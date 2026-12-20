@@ -19,6 +19,9 @@ plugins=(
     zsh-autosuggestions
 )
 
+# oh-my-zsh and the two plugins are downloaded by chezmoi, see .chezmoiexternal.toml
+ZSH_CUSTOM=$HOME/.config/zsh/custom
+ZSH_CACHE_DIR=$HOME/.cache/oh-my-zsh
 source $ZSH/oh-my-zsh.sh
 source $HOME/.aliases.zsh
 source $HOME/.functions.zsh

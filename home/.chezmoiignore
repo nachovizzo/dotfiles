@@ -1,0 +1,21 @@
+{{- /* Target paths that are not installed. Everything else in home/ is. */ -}}
+{{ if ne .profile "dev" }}
+# Workstation only: GUI apps, LSP, and plugins that need building
+.config/fonts
+.config/gdb
+.config/keyboard
+.config/kitty
+.config/nvim-vscode
+.config/nvim/plugin/coc
+.config/nvim/plugin/lua/bgf.lua
+.config/nvim/plugin/lua/dashborad.lua
+.config/vscode-no-title-bar
+.config/zathura
+.templates
+{{ end }}
+{{ if ne .profile "minimal" }}
+.pixi
+{{ end }}
+{{ if ne .chezmoi.os "linux" }}
+.config/keyboard
+{{ end }}

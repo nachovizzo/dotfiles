@@ -1,0 +1,31 @@
+# Can a clean machine still clone and install the dotfiles? Each install runs as a user without sudo, then
+# test/verify.sh checks the result.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays: catches breakage upstream (pixi, conda-forge, plugins)
+
+jobs:
+  # This commit, from the checkout
+  minimal:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+        image: ["ubuntu:24.04", "ubuntu:26.04"]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: test/docker.sh "${{ matrix.image }}" minimal
+
+  # The documented curl one-liner, which clones this branch from GitHub
+  one-liner:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: DOTFILES_BRANCH="${{ github.ref_name }}" test/docker.sh ubuntu:26.04 minimal

@@ -1,6 +1,7 @@
 # PATH
 export PATH=$HOME/.cargo/bin:$PATH
 export PATH=$HOME/.local/bin:$PATH
+export PATH=$HOME/.pixi/bin:$PATH
 export PATH=$HOME/.local/bin/nacho:$PATH
 export PATH=$HOME/.npm-packages/bin:$PATH
 export PATH=$HOME/go/bin:$PATH

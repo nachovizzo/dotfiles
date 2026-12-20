@@ -1,0 +1,7 @@
+#!/bin/sh
+# Installs the plugins listed in init.vim, and removes the others. Runs again when the list changes:
+# {{ include "dot_config/nvim/init.vim.tmpl" | sha256sum }} {{ .profile }}
+set -eu
+export PATH="$HOME/.pixi/bin:$HOME/.local/bin:$PATH"
+# --noplugin: the configs in plugin/ need the plugins that this installs
+nvim --headless --noplugin +'PlugClean!' +PlugInstall +qall

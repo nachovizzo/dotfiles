@@ -26,9 +26,18 @@ if [ -d "$HOME/.local/bin" ]; then
     PATH="$HOME/.local/bin:$PATH"
 fi
 
-if ([[ ! -n "$ZSH_VERSION" ]] &&         # if not already running zsh
-    [[ -f /.dockerenv ]]) &&             # and inside a docker environment
-    command -v zsh >/dev/null 2>&1; then # and zsh exists
-    export SHELL=$(which zsh)
-    exec "$SHELL" -l
+# Tools installed without root by the minimal profile
+if [ -d "$HOME/.pixi/bin" ]; then
+    PATH="$HOME/.pixi/bin:$PATH"
 fi
+
+# Switch interactive logins to zsh where it is not the login shell, for example when it comes from pixi and
+# chsh is not allowed. Not with bash -lic 'command', which would lose the command
+case $- in
+*i*)
+    if [ -z "$ZSH_VERSION" ] && [ -z "${BASH_EXECUTION_STRING:-}" ] && command -v zsh >/dev/null 2>&1; then
+        export SHELL="$(command -v zsh)"
+        exec "$SHELL" -l
+    fi
+    ;;
+esac

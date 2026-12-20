@@ -1,6 +1,0 @@
-clangd
-cmake
-build-essential
-openssh-client
-openssh-server
-silversearcher-ag
