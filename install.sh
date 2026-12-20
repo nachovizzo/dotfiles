@@ -5,7 +5,7 @@
 # Options:
 #   --profile dev|minimal  dev: full workstation. minimal: shell tools, no root. Asked if not given
 #   --branch NAME          install another branch of the repo, default main
-#   --source DIR           install from a local clone instead of GitHub (tests)
+#   --source DIR           install from a local folder instead of GitHub, a clone or a plain copy (tests)
 set -eu
 
 repo=nachovizzo/dotfiles
@@ -28,6 +28,7 @@ if ! command -v chezmoi >/dev/null 2>&1; then
 fi
 
 if [ -n "$source_dir" ]; then
-  exec chezmoi init --apply --source "$source_dir"
+  # Not chezmoi init: it would run git init in a folder that is not a clone, which may be read-only
+  exec chezmoi apply --init --source "$source_dir"
 fi
 exec chezmoi init --apply --branch "$branch" "$repo"

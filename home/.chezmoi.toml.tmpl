@@ -6,8 +6,9 @@
 {{- if not (has $profile (list "dev" "minimal")) -}}
 {{-   fail (printf "unknown profile %q, use dev or minimal" $profile) -}}
 {{- end -}}
-# Keeps a clone given with install.sh --source, such as ~/Developer/dotfiles, for later commands
-sourceDir = {{ .chezmoi.sourceDir | quote }}
+# Keeps a folder given with install.sh --source, such as ~/Developer/dotfiles, for later commands. The repo's root,
+# not home/ (.chezmoiroot)
+sourceDir = {{ .chezmoi.workingTree | quote }}
 
 [data]
     profile = {{ $profile | quote }}
