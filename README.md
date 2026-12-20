@@ -12,7 +12,7 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/nachovizzo/dotfiles/main/i
 
 | Profile   | For                                    | Installs                                                       |
 | --------- | -------------------------------------- | -------------------------------------------------------------- |
-| `minimal` | robots and remote machines, no root    | dotfiles, and zsh, tmux, nvim, git, fzf, rg, htop, tree (pixi) |
+| `minimal` | robots and remote machines, no root    | dotfiles, Neovim with coc, zsh, tmux, git, fzf, rg, htop, tree |
 | `dev`     | workstation, not ready yet             |                                                                |
 
 Without `--profile`, the install asks. `--branch NAME` installs another branch.
@@ -27,7 +27,8 @@ test/docker.sh ubuntu:26.04 minimal
 
 - [ ] `dev` profile: Homebrew on macOS and Linux, after pixi in `PATH` on Linux so that ROS 2 keeps the system
       Python. Brewfile from the old package lists (in git history: `.config/yadm/packages`)
-- [ ] `dev`: coc extensions, telescope-fzf-native and treesitter need node and a compiler
+- [ ] Neovim: nvim-treesitter is installed but never set up (no parsers), and telescope never loads the
+      fzf-native extension it builds. Configure both or remove them
 - [ ] `dev`: change the login shell to zsh (chsh)
 - [ ] CI: `dev` on macOS, Linux x86_64 and Linux arm64
 - [ ] Secrets: move the yadm archive to chezmoi's GPG encryption, `dev` only

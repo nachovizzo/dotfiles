@@ -1,7 +1,30 @@
 #!/bin/sh
-# Installs the plugins listed in init.vim, and removes the others. Runs again when the list changes:
-# {{ include "dot_config/nvim/init.vim.tmpl" | sha256sum }} {{ .profile }}
+# Installs the plugins in init.vim and the coc extensions in plugin/coc/config.vim, and removes plugins no longer
+# listed. Runs again when either list changes:
+# {{ include "dot_config/nvim/init.vim" | sha256sum }}
+# {{ include "dot_config/nvim/plugin/coc/config.vim" | sha256sum }}
 set -eu
-export PATH="$HOME/.pixi/bin:$HOME/.local/bin:$PATH"
-# --noplugin: the configs in plugin/ need the plugins that this installs
-nvim --headless --noplugin +'PlugClean!' +PlugInstall +qall
+# Neovim's environment first: the plugin build steps need its compiler and make, and coc its node
+export PATH="$HOME/.pixi/envs/nvim/bin:$HOME/.pixi/bin:$HOME/.local/bin:$PATH"
+
+# --noplugin: the configs in plugin/ need the plugins that this installs. vim-plug exits fine even when a plugin
+# or its build step fails, so save its report and look for errors in it
+report=$(mktemp)
+trap 'rm -f "$report"' EXIT
+nvim --headless --noplugin +'PlugClean!' +'PlugInstall --sync' +"write! $report" +qall
+if grep -qE '^x |[Ff]ailed|[Ee]rror|Press .R. to retry' "$report"; then
+  cat "$report" >&2
+  echo "Neovim plugins: install failed, see above" >&2
+  exit 1
+fi
+
+# coc does not install its extensions without a UI (https://github.com/neoclide/coc.nvim/issues/118)
+extensions=$(nvim --headless --noplugin +'source ~/.config/nvim/plugin/coc/config.vim' \
+  +'echo join(g:coc_global_extensions)' +qall 2>&1)
+dir="$HOME/.config/coc/extensions"
+mkdir -p "$dir"
+[ -f "$dir/package.json" ] || echo '{"dependencies":{}}' >"$dir/package.json"
+cd "$dir"
+# shellcheck disable=SC2086 # one argument per extension
+npm install $extensions --install-strategy=shallow --ignore-scripts --no-bin-links --no-package-lock --omit=dev \
+  --no-audit --no-fund --no-update-notifier --loglevel=error

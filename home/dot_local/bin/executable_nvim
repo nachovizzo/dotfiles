@@ -1,0 +1,4 @@
+#!/bin/sh
+# Neovim from its pixi environment (~/.pixi/manifests/pixi-global.toml), run without activating that environment:
+# its node and compilers stay out of PATH, also in :terminal and :!. coc gets node's full path instead
+exec "$HOME/.pixi/envs/nvim/bin/nvim" "$@"

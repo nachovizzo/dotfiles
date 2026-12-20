@@ -1,32 +1,27 @@
 call plug#begin('~/.config/nvim/plugged')
-" Both profiles: plain Vim script and Lua, nothing to build
 Plug 'akinsho/bufferline.nvim', { 'tag': 'v4.*' }
 Plug 'christoomey/vim-tmux-navigator'
 Plug 'ethanholz/nvim-lastplace'
 Plug 'folke/zen-mode.nvim'
-Plug 'lambdalisue/vim-suda'
-Plug 'nachovizzo/vim-colors-xcode'
-Plug 'nvim-lua/plenary.nvim'
-Plug 'nvim-telescope/telescope.nvim'
-Plug 'nvim-tree/nvim-web-devicons'
-Plug 'preservim/nerdcommenter'
-Plug 'sheerun/vim-polyglot'
-Plug 'tpope/vim-fugitive'
-Plug 'tpope/vim-surround'
-{{- if eq .profile "dev" }}
-" dev only: they need node, a compiler, LaTeX or ctags. Their configs are skipped elsewhere, see .chezmoiignore
 Plug 'kevinhwang91/nvim-bqf'
-Plug 'lervag/vimtex'
+Plug 'lambdalisue/vim-suda'
 Plug 'ludovicchabant/vim-gutentags'
 Plug 'nachovizzo/committia.vim'
+Plug 'nachovizzo/vim-colors-xcode'
 Plug 'neoclide/coc.nvim', {'branch': 'release'}
-Plug 'nvim-telescope/telescope-fzf-native.nvim', { 'do': 'cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release && cmake --install build --prefix build' }
+Plug 'nvim-lua/plenary.nvim'
+Plug 'nvim-telescope/telescope-fzf-native.nvim', { 'do': 'make' }
+Plug 'nvim-telescope/telescope.nvim'
+Plug 'nvim-tree/nvim-web-devicons'
 Plug 'nvim-treesitter/nvim-treesitter', {'do': ':TSUpdate'}
 Plug 'nvimdev/dashboard-nvim'
 Plug 'powerman/vim-plugin-AnsiEsc'
+Plug 'preservim/nerdcommenter'
 Plug 'sbdchd/neoformat'
+Plug 'sheerun/vim-polyglot'
+Plug 'tpope/vim-fugitive'
 Plug 'tpope/vim-scriptease'
-{{- end }}
+Plug 'tpope/vim-surround'
 call plug#end()
 
 set clipboard+=unnamedplus

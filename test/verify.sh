@@ -32,6 +32,26 @@ zsh_loaded() {
 }
 login_is_zsh() { printf 'echo "shell=$ZSH_NAME"; exit\n' | in_terminal bash -li | grep -q shell=zsh; }
 lic_keeps_command() { bash -lic 'echo kept' 2>/dev/null | grep -q kept; }
+# coc: its extensions, its node out of PATH, and its service running
+coc_extensions_installed() {
+  for ext in $(nvim --headless +'echo join(g:coc_global_extensions)' +qa 2>&1); do
+    [ -f "$HOME/.config/coc/extensions/node_modules/$ext/package.json" ] || { echo "missing $ext"; return 1; }
+  done
+}
+coc_runs() {
+  nvim --headless +'call wait(20000, "coc#rpc#ready()")' +'if !coc#rpc#ready() | cquit | endif' +qa
+}
+not_from_pixi() { # commands that pixi must not put in PATH, outside of Neovim and inside it
+  for cmd in python python3 node npm; do
+    case $(command -v "$cmd") in *"/.pixi/"*) echo "$cmd in PATH: $(command -v "$cmd")"; return 1 ;; esac
+    inside=$(nvim --headless +"echo exepath('$cmd')" +qa 2>&1)
+    case $inside in *"/.pixi/"*) echo "$cmd in Neovim's PATH: $inside"; return 1 ;; esac
+  done
+}
+check "coc extensions are installed" coc_extensions_installed
+check "coc starts" coc_runs
+check "telescope-fzf-native is built" sh -c 'ls "$HOME"/.config/nvim/plugged/telescope-fzf-native.nvim/build/libfzf.*'
+check "pixi puts no python or node in PATH" not_from_pixi
 check "zsh starts without output" quiet in_terminal zsh -i -c exit
 check "zsh has its theme and plugins" zsh_loaded
 if [ "$(uname -s)" = Linux ]; then
@@ -41,7 +61,4 @@ fi
 check "tmux config loads" quiet tmux -L verify -f "$HOME/.config/tmux/tmux.conf" new-session -d \; kill-server
 check "files match the repo" chezmoi verify
 check "a second apply changes nothing" quiet chezmoi apply --no-tty
-if [ "$profile" = minimal ]; then
-  check "pixi does not put python in PATH" sh -c '! ls "$HOME"/.pixi/bin | grep -q python'
-fi
 exit $failed

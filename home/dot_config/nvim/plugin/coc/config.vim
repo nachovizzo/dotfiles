@@ -6,9 +6,11 @@ set updatetime=300
 set shortmess+=c
 
 let g:coc_snippet_next = '<tab>'
-" /usr/local/bin/node is a stale v18 that shadows Homebrew's; coc needs a newer node
-if executable('/opt/homebrew/bin/node')
-  let g:coc_node_path = '/opt/homebrew/bin/node'
+" Node comes with Neovim in its pixi environment (~/.pixi/manifests/pixi-global.toml), out of PATH, so that it
+" never clashes with the system's or a project's node
+let s:node = expand('~/.pixi/envs/nvim/bin/node')
+if executable(s:node)
+  let g:coc_node_path = s:node
 endif
 let g:coc_config_home = '~/.config/nvim/plugin/coc/.'
 let g:coc_global_extensions = [
