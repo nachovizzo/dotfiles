@@ -5,4 +5,4 @@ windows:
       layout: even-horizontal
       panes:
         - vim main.cpp
-        - find . | entr -c './build_and_run.sh'
+        - find . -path ./build -prune -o -type f -print | entr -c './build_and_run.sh'
