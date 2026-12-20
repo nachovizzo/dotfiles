@@ -2,6 +2,7 @@ source $HOME/.env
 export ZSH=$HOME/.oh-my-zsh
 export FPATH=$FPATH:$HOME/.zfunc
 export SHELL_RC=$HOME/.zshrc_local
+export LESS="-R --mouse"
 
 # Load secrets ENV variables (AWS keys mainly)
 for secret in $HOME/.secrets/*.sh(N); do source ${secret}; done
