@@ -1,14 +1,16 @@
-# Each folder once in PATH, although .zprofile and nested shells add them again
-typeset -U path PATH
+# Every zsh reads this, scripts included: keep it fast and silent
+typeset -U path PATH # each folder once, although nested shells add them again
+source ~/.config/shell/env.sh
 
-source $HOME/.env
-export ZSH=$HOME/.oh-my-zsh
-export FPATH=$FPATH:$HOME/.zfunc
-export SHELL_RC=$HOME/.zshrc_local
-export LESS="-R --mouse"
+# pixi starts a tool in that tool's own environment, and a shell inside it (tmux, lazygit) would stay there
+if [[ $CONDA_PREFIX = ~/.pixi/envs/* ]]; then
+  unset CONDA_PREFIX CONDA_SHLVL
+  path=(${path:#$HOME/.pixi/envs/*})
+fi
 
-# Load secrets ENV variables (AWS keys mainly)
-for secret in $HOME/.secrets/*.sh(N); do source ${secret}; done
+# Passwords and keys
+for secret in ~/.secrets/*.sh(N); do source $secret; done
+unset secret
 
-# Load the fuck
-command -v thefuck >/dev/null 2>&1 && eval $(thefuck --alias)
+# Ubuntu's /etc/zsh/zshrc would load the completions a first time, ~/.zshrc does it
+skip_global_compinit=1

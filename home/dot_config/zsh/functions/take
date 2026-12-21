@@ -1,0 +1,2 @@
+# take folder: creates it and goes there
+mkdir -p -- "$1" && cd -- "$1"

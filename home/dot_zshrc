@@ -1,30 +1,58 @@
-([[ -n $DOCKER_ENV ]] || [[ -n $SSH_CONNECTION ]]) && ZSH_THEME="fwalch-hostname" || ZSH_THEME="fwalch"
-DISABLE_AUTO_UPDATE="true"
-ENABLE_CORRECTION="false"
-HYPHEN_INSENSITIVE="true"
-ZSH_TMUX_AUTOCONNECT="false"
-ZSH_TMUX_AUTOQUIT="true"
-ZSH_TMUX_AUTOSTART="false"
+# Interactive shells. The environment is in ~/.config/shell/env.sh, the aliases in ~/.config/zsh/aliases.zsh, and every
+# function in its own file in ~/.config/zsh/functions. What belongs to one machine only goes in ~/.zshrc_local
 
-plugins=(
-    colored-man-pages
-    command-not-found
-    extract
-    fzf
-    fzf-tab
-    git
-    tmux
-    virtualenv
-    z
-    zsh-autosuggestions
-)
+# History, shared between shells
+HISTFILE=~/.zsh_history HISTSIZE=200000 SAVEHIST=200000
+setopt extended_history share_history hist_expire_dups_first hist_ignore_dups hist_ignore_space hist_verify
 
-# oh-my-zsh and the two plugins are downloaded by chezmoi, see .chezmoiexternal.toml
-ZSH_CUSTOM=$HOME/.config/zsh/custom
-ZSH_CACHE_DIR=$HOME/.cache/oh-my-zsh
-source $ZSH/oh-my-zsh.sh
-source $HOME/.aliases.zsh
-source $HOME/.functions.zsh
-source $HOME/.zshrc_local 2>/dev/null || true
-source $HOME/.nvm/nvm.sh 2>/dev/null || true
+# A folder's name is enough to go there, and every cd is remembered: d lists the last ones, 1 to 9 go back
+setopt auto_cd auto_pushd pushd_ignore_dups pushd_minus
+setopt always_to_end complete_in_word interactive_comments long_list_jobs no_flow_control
 
+# Keys: Emacs style, words end at any symbol, and Up and Down search for what is already typed
+bindkey -e
+WORDCHARS=
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search edit-command-line
+for widget in up-line-or-beginning-search down-line-or-beginning-search edit-command-line; do zle -N $widget; done
+unset widget
+bindkey '^[[A' up-line-or-beginning-search '^[OA' up-line-or-beginning-search
+bindkey '^[[B' down-line-or-beginning-search '^[OB' down-line-or-beginning-search
+bindkey '^[[H' beginning-of-line '^[OH' beginning-of-line '^[[F' end-of-line '^[OF' end-of-line
+bindkey '^[[1;5C' forward-word '^[[1;5D' backward-word '^[[3~' delete-char '^[[3;5~' kill-word
+bindkey '^X^E' edit-command-line ' ' magic-space
+
+# Completion: any case, - and _ are the same, and typed parts match anywhere in the name
+fpath=(~/.config/zsh/functions ~/.pixi/completions/zsh(N) /opt/homebrew/share/zsh/site-functions(N) $fpath)
+autoload -Uz ~/.config/zsh/functions/*(.:t)
+autoload -Uz compinit
+if [[ -r ~/.cache/zsh/compdump ]]; then
+  compinit -C -d ~/.cache/zsh/compdump # trusts its cache, which each install of the tools deletes
+else
+  mkdir -p ~/.cache/zsh && compinit -u -d ~/.cache/zsh/compdump
+fi
+zstyle ':completion:*' matcher-list 'm:{[:lower:][:upper:]-_}={[:upper:][:lower:]_-}' 'r:|=*' 'l:|=* r:|=*'
+zstyle ':completion:*' special-dirs true
+zstyle ':completion:*' list-colors 'di=34' 'ln=35' 'ex=31'
+zstyle ':completion:*' use-cache yes
+zstyle ':completion:*' cache-path ~/.cache/zsh
+zstyle ':completion:*:git-checkout:*' sort false # newest branches first
+
+# Tools. fzf: Ctrl-R searches the history, Ctrl-T files, Alt-C folders. zoxide: z NAME jumps to a folder used before
+export FZF_DEFAULT_COMMAND='fd --hidden --exclude .git' FZF_CTRL_T_COMMAND='fd --hidden --exclude .git'
+export FZF_ALT_C_COMMAND='fd --type directory --hidden --exclude .git'
+source <(fzf --zsh)
+source <(zoxide init zsh)
+[[ -f /.dockerenv ]] && export DOCKER_ENV=1 # the prompt shows the container's name
+source <(starship init zsh --print-full-init)
+export GPG_TTY=$TTY
+export BAT_THEME='Monokai Extended' # without one, bat and delta ask the terminal for its colors every time
+export MANPAGER='bat --plain --language=man'
+[[ -r /etc/zsh_command_not_found ]] && source /etc/zsh_command_not_found # says which apt package has it
+
+source ~/.config/zsh/aliases.zsh
+[[ -r ~/.zshrc_local ]] && source ~/.zshrc_local
+
+# Plugins, downloaded by chezmoi. In this order: fzf-tab after the completions, the highlighting last
+source ~/.config/zsh/plugins/fzf-tab/fzf-tab.plugin.zsh
+source ~/.config/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+source ~/.config/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

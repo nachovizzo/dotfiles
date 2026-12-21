@@ -1,3 +1,2 @@
-# macOS runs path_helper in /etc/zprofile, after .zshenv, which puts the system's folders first in PATH. This puts
-# Homebrew's and ours back in front
-source $HOME/.env
+# macOS: /etc/zprofile runs after ~/.zshenv and puts the system's folders first in PATH. This puts ours back in front
+source ~/.config/shell/env.sh
