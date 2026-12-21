@@ -97,11 +97,13 @@ install() {
     exit 1
   fi
   git -C "$repo" pull -q --ff-only origin "$base"
+  # One at a time: given several, chezmoi takes them in alphabetical order, and the tools before their list
   if [ "$(uname -s)" = Darwin ]; then
-    chezmoi apply --no-tty ~/.Brewfile ~/.chezmoiscripts/10-tools.sh
+    steps="$HOME/.Brewfile $HOME/.chezmoiscripts/10-tools.sh"
   else
-    chezmoi apply --no-tty ~/.chezmoiscripts/10-system-packages.sh ~/.pixi/manifests/pixi-global.toml ~/.chezmoiscripts/10-tools.sh
+    steps="$HOME/.chezmoiscripts/10-system-packages.sh $HOME/.pixi/manifests/pixi-global.toml $HOME/.chezmoiscripts/10-tools.sh"
   fi
+  for step in $steps; do chezmoi apply --no-tty "$step"; done
   echo "$name is merged and installed"
 }
 
