@@ -73,4 +73,3 @@ Both install this clone as it is on disk, then run `test/verify.sh`.
 - [ ] Float Explorer: Settings Sync does not bring this local VS Code extension. Install it when `code` exists
 - [ ] Shared accounts (robots): the install replaces `.profile`, `.zshrc` and the rest. Decide whether to keep the
       machine's own `.profile`
-- [ ] Merge this branch into `main`, which still holds the old yadm setup
