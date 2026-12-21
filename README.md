@@ -44,6 +44,10 @@ else uses a Python from uv, the newest one unless a project asks for another.
 | a script with its own dependencies   | `#!/usr/bin/env -S uv run --script`, see `ply_to_pcd`      |
 | a venv on the system Python (ROS 2)  | `uv venv --python /usr/bin/python3 --system-site-packages` |
 
+## Change something
+
+Edit the files here, then `chezmoi diff` to see what would change in `~`, and `chezmoi apply` to do it.
+
 ## Test
 
 ```sh
@@ -68,6 +72,6 @@ Both install this clone as it is on disk, then run `test/verify.sh`.
 - [ ] Float Explorer: Settings Sync does not bring this local VS Code extension. Install it when `code` exists
 - [ ] Shared accounts (robots): the install replaces `.profile`, `.zshrc` and the rest. Decide whether to keep the
       machine's own `.profile`
-- [ ] Switch this Mac from yadm to chezmoi, then retire yadm. Its own `~/.zprofile` adds `~/.docker/bin` to `PATH`:
-      move that to `~/.zshrc_local` first. Remove the old Neovim in `~/.pixi`, Homebrew's replaces it,
-      and the old pip cmake in `/opt/homebrew/bin` (cmake, ctest, cpack), which stops Homebrew from linking its own
+- [ ] Retire yadm, once the secrets are moved: merge this branch into `main`, then delete yadm's leftovers in `~`
+      (`.config/yadm`, `.local/share/yadm`, `.dotfiles`, `.github`, `README.md`). Until then, no `yadm pull`: it would
+      bring the old files back

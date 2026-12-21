@@ -79,6 +79,7 @@ file, the README, the tests and CI stay out of it.
   git would commit, uncommitted changes included. `DOCKER_PLATFORM=linux/amd64` for x86_64.
   On a Mac, also `test/macos.sh`. They can run at the same time.
 - When a check is missing for something that broke, add it to `test/verify.sh`.
-- Never run `chezmoi apply` against this Mac's home while it still uses yadm.
+- This Mac's home is installed from this clone (`sourceDir`). Edits here are not live until `chezmoi apply`: run it on
+  the real home only when asked. Never `yadm pull`, it would bring the old files back.
 - Never commit `pip.conf`, it contains credentials. Stage files by name, not whole directories.
 - Pending work is in the TODO list in `README.md`.
