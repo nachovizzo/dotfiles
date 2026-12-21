@@ -66,12 +66,11 @@ Both install this clone as it is on disk, then run `test/verify.sh`.
   - [ ] fonts and icons in the terminal, Neovim and VS Code
   - [ ] VS Code with Settings Sync, `nvim-vscode` and Float Explorer
   - [ ] ROS 2 on Ubuntu arm64: build and run a workspace next to uv's Python and cmake
-- [ ] Secrets: move the yadm archive to chezmoi's GPG encryption
+- [ ] Secrets: move the yadm archive to chezmoi's GPG encryption. It opens without yadm, with its passphrase:
+      `gpg -d .local/share/yadm/archive | tar -t` lists it
 - [ ] Fonts: install SFMono Nerd Font where there is a GUI. `home/dot_config/fonts/install_fonts.sh` is not run yet,
       and its Linux part deletes every `*.tar.gz` and `SF*` in the current directory
 - [ ] Float Explorer: Settings Sync does not bring this local VS Code extension. Install it when `code` exists
 - [ ] Shared accounts (robots): the install replaces `.profile`, `.zshrc` and the rest. Decide whether to keep the
       machine's own `.profile`
-- [ ] Retire yadm, once the secrets are moved: merge this branch into `main`, then delete yadm's leftovers in `~`
-      (`.config/yadm`, `.local/share/yadm`, `.dotfiles`, `.github`, `README.md`). Until then, no `yadm pull`: it would
-      bring the old files back
+- [ ] Merge this branch into `main`, which still holds the old yadm setup

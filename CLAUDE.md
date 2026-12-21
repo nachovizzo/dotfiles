@@ -80,6 +80,6 @@ file, the README, the tests and CI stay out of it.
   On a Mac, also `test/macos.sh`. They can run at the same time.
 - When a check is missing for something that broke, add it to `test/verify.sh`.
 - This Mac's home is installed from this clone (`sourceDir`). Edits here are not live until `chezmoi apply`: run it on
-  the real home only when asked. Never `yadm pull`, it would bring the old files back.
+  the real home only when asked.
 - Never commit `pip.conf`, it contains credentials. Stage files by name, not whole directories.
 - Pending work is in the TODO list in `README.md`.
