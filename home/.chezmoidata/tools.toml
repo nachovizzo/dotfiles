@@ -15,6 +15,7 @@ entr = {}
 eza = {}
 fd = { pixi = "fd-find" }
 fzf = {}
+hyperfine = {}
 jq = {}
 ouch = {}
 rclone = {}
