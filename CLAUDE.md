@@ -17,7 +17,8 @@ file, the README, the tests and CI stay out of it.
 - **Newest versions**: every tool comes from pixi (conda-forge, no root), which is newer than apt, with two
   exceptions that come from the system's packages (apt):
   - the build toolchain (compiler, make, cmake, pkg-config): what it builds must match the system's libraries, and
-    ROS 2 is built with it. pixi's cmake would find pixi's libraries before the system's
+    ROS 2 is built with it. Not pixi's cmake: when a library is missing from the system, it silently uses the
+    copy in its own environment (curl, OpenSSL...) instead of failing. Tested; pip's cmake does not do this
   - zsh, because a login shell must be in `/etc/shells`, and a few tools that are the same version everywhere
 - **apt is the only step that needs root**, and only when a package is missing. Without sudo and with packages
   missing, the install fails and says what to ask an admin for.
