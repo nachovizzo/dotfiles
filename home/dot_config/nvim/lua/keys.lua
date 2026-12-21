@@ -1,0 +1,68 @@
+-- The keys that Neovim and VS Code share, and at the end the ones that only Neovim has
+local map = vim.keymap.set
+local nx = { "n", "x" }
+
+map("i", "jk", "<Esc>")
+map("i", "kj", "<Esc>")
+
+-- By the lines on the screen. With a count, by the lines of the file
+map({ "n", "x", "o" }, "j", "v:count ? 'j' : 'gj'", { expr = true })
+map({ "n", "x", "o" }, "k", "v:count ? 'k' : 'gk'", { expr = true })
+
+-- Between splits. In tmux, vim-tmux-navigator goes on to the next pane
+for _, key in ipairs({ "h", "j", "k", "l" }) do
+  map(nx, "<C-" .. key .. ">", "<C-w>" .. key, { remap = true })
+end
+
+map(nx, "<leader>c", '"+y')
+map(nx, "<leader>p", '"+p')
+map(nx, "<leader>ipdb", "<Esc>oimport ipdb; ipdb.set_trace()<Esc>")
+
+-- Results in the middle of the screen. remap, because VS Code has its own zz
+for _, key in ipairs({ "n", "N", "#", "g*", "g#" }) do
+  map("n", key, key .. "zz", { remap = true })
+end
+-- Highlights the word without moving
+map("n", "*", [[<Cmd>let @/ = '\<' . expand('<cword>') . '\>' | set hlsearch<CR>]])
+map(nx, "<leader><CR>", "<Cmd>set hlsearch!<CR>")
+
+-- The selected text as a pattern, and its number of lines
+local function selection()
+  local lines = vim.fn.getregion(vim.fn.getpos("v"), vim.fn.getpos("."), { type = vim.fn.mode() })
+  local pattern = vim.fn.escape(table.concat(lines, "\n"), [[/\.*$^~[]]):gsub("\n", [[\n]]):gsub("<", "<lt>")
+  return pattern, #lines
+end
+-- Replace it in the whole file. The command waits for the new text
+map("x", "<leader>r", function() return "<Esc>:%s/" .. selection() .. "/" end, { expr = true })
+-- Delete the lines that have it in the whole file
+map("x", "D", function()
+  local pattern, lines = selection()
+  return ("<Esc>:%%g/%s/.,+%dd<CR>"):format(pattern, lines - 1)
+end, { expr = true, silent = true })
+
+-- gc, gr and Z act at once. The default keys that start with them would make them wait for the next one
+for _, mode in ipairs(nx) do
+  for _, default in ipairs(vim.api.nvim_get_keymap(mode)) do
+    if default.lhs:find("^g[cr].") or default.lhs:find("^Z.") then vim.keymap.del(mode, default.lhs) end
+  end
+end
+-- Comments the line, or the selected ones, and goes to the next
+map("n", "gc", function() return require("vim._comment").operator() .. "_<CR>" end, { expr = true })
+map("x", "gc", function() return require("vim._comment").operator() .. "<CR>" end, { expr = true })
+
+if vim.g.vscode then return end
+
+map("n", "<C-s>", "<Cmd>w<CR>")
+map("n", "<leader>w", "<Cmd>w<CR>")
+map("n", "<leader>x", "<Cmd>x<CR>")
+map("n", "<leader>q", "<Cmd>q!<CR>")
+map("n", "Q", "<Cmd>bd<CR>")
+map("n", "H", "<Cmd>bprevious<CR>")
+map("n", "L", "<Cmd>bnext<CR>")
+map(nx, "<leader>6", "<C-^>")
+map(nx, "<leader>o", "<C-o>")
+
+map(nx, "<leader>e", "<Cmd>e $MYVIMRC<CR>")
+map("n", "<leader>r", "<Cmd>restart<CR>")
+map("n", "<leader>d", "<Cmd>colorscheme xcodedark<CR>")
+map("n", "<leader>l", "<Cmd>colorscheme xcodelight<CR>")
