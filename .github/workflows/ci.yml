@@ -1,48 +1,65 @@
-# Can a clean machine still clone and install the dotfiles? Linux installs run as a user with sudo in a fresh
-# container, macOS ones in an empty home folder. Then test/verify.sh checks the result.
+# Can a clean machine still clone and install the dotfiles? Every job installs them from nothing, then test/verify.sh
+# checks the result
 name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
   schedule:
-    - cron: "0 6 * * 1" # Mondays: catches breakage upstream (pixi, conda-forge, plugins)
+    - cron: "0 6 * * 1" # Mondays: catches breakage upstream (pixi, conda-forge, Homebrew, plugins)
+
+# A new push stops the run of the one before
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# In the jobs with one_liner, the documented curl command clones this branch from GitHub. The others install the checkout
+env:
+  BRANCH: ${{ github.head_ref || github.ref_name }}
 
 jobs:
-  # This commit, from the checkout
-  install:
+  # As a user with sudo, in a container without a screen
+  linux:
     strategy:
       fail-fast: false
       matrix:
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
         image: ["ubuntu:24.04", "ubuntu:26.04"]
+        include:
+          - runner: ubuntu-24.04
+            image: "ubuntu:26.04"
+            one_liner: true
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v5
-      - run: test/docker.sh "${{ matrix.image }}"
+      - run: DOTFILES_BRANCH=${{ matrix.one_liner && '$BRANCH' || '' }} test/docker.sh "${{ matrix.image }}"
 
+  # On the runner itself, because the apps are snaps, which do not work in containers. The folder is how the install
+  # knows that there is a desktop
+  linux-desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo mkdir -p /usr/share/wayland-sessions
+      - run: sh install.sh --source "$PWD"
+      - run: sh test/verify.sh
+
+  # In an empty home folder
   macos:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15, macos-26]
+        include:
+          - runner: macos-15
+          - runner: macos-26
+            one_liner: true
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v5
-      - run: test/macos.sh
-
-  # The documented curl one-liner, which clones this branch from GitHub
-  one-liner-macos:
-    if: github.event_name != 'pull_request'
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@v5
-      - run: DOTFILES_BRANCH="${{ github.ref_name }}" test/macos.sh
-
-  one-liner:
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v5
-      - run: DOTFILES_BRANCH="${{ github.ref_name }}" test/docker.sh ubuntu:26.04
+      - run: DOTFILES_BRANCH=${{ matrix.one_liner && '$BRANCH' || '' }} test/macos.sh
