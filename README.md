@@ -20,8 +20,8 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/nachovizzo/dotfiles/main/i
 | pixi (no root)   | everything else, newer than apt: Neovim with node, git, tmux, fzf, rg, htop, tree, uv |
 | uv (no root)     | Python, and ruff, black, isort, docformatter, cmake, ninja            |
 | **macOS**        |                                                                       |
-| Homebrew         | itself and the Xcode Command Line Tools if missing, and the same tools as pixi (`~/.Brewfile`) |
-| uv               | the same as on Linux                                                  |
+| Homebrew         | itself and the Xcode Command Line Tools if missing, and the same tools as pixi, plus cmake and ninja (`~/.Brewfile`) |
+| uv               | Python, and ruff, black, isort, docformatter                          |
 
 The install only adds missing tools. To update them: `brew upgrade` on macOS, `pixi global update` on Linux, and
 `uv tool upgrade --all` on both.
@@ -69,4 +69,5 @@ Both install this clone as it is on disk, then run `test/verify.sh`.
 - [ ] Shared accounts (robots): the install replaces `.profile`, `.zshrc` and the rest. Decide whether to keep the
       machine's own `.profile`
 - [ ] Switch this Mac from yadm to chezmoi, then retire yadm. Its own `~/.zprofile` adds `~/.docker/bin` to `PATH`:
-      move that to `~/.zshrc_local` first. Remove the old Neovim in `~/.pixi`, Homebrew's replaces it
+      move that to `~/.zshrc_local` first. Remove the old Neovim in `~/.pixi`, Homebrew's replaces it,
+      and the old pip cmake in `/opt/homebrew/bin` (cmake, ctest, cpack), which stops Homebrew from linking its own

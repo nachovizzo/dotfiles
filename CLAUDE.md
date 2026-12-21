@@ -18,13 +18,16 @@ file, the README, the tests and CI stay out of it.
   exceptions that come from the system's packages (apt):
   - the build toolchain (compiler, make, pkg-config): what it builds must match the system's libraries, and ROS 2
     is built with it.
-- **cmake and ninja are uv tools** (Kitware's self-contained builds from PyPI): the newest, without root. Not
+- **cmake and ninja are uv tools on Linux** (Kitware's self-contained builds from PyPI): the newest, without root. Not
   pixi's cmake: when a library is missing from the system, it silently uses the copy in its own environment
   (curl, OpenSSL...) instead of failing. Tested; Kitware's does not. apt's cmake stays in `/usr/bin` as a fallback.
   - zsh, because a login shell must be in `/etc/shells`, and a few tools that are the same version everywhere
 - **macOS: Homebrew instead of pixi.** It is on every Mac of mine anyway, so pixi would only duplicate it. The list is
-  `home/dot_Brewfile`; a new tool goes there and in `pixi-global.toml`. Homebrew's installer also
-  installs the Xcode Command Line Tools, the toolchain. The install never upgrades what is already there.
+  `home/dot_Brewfile`; a new tool goes there and in `pixi-global.toml`. It includes cmake and ninja.
+  Homebrew's installer also installs the Xcode Command Line Tools, the toolchain. The install never upgrades what is already there.
+  Not Homebrew on Linux too:
+  it needs root for its prefix, and puts its whole `bin` in `PATH`, dependencies like python3 included, before the
+  system's that ROS 2 needs.
   `.zprofile` puts Homebrew first in `PATH` again, because macOS changes the order in login shells.
 - **On Linux, apt is the only step that needs root**, and only when a package is missing. Without sudo and with packages
   missing, the install fails and says what to ask an admin for.
