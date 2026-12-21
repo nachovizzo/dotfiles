@@ -6,80 +6,70 @@ file, the README, the tests and CI stay out of it.
 ## Philosophy
 
 - One command on a new machine, macOS or Linux, installs and configures everything I use daily in the terminal.
-- The bootstrap must work without a GUI, for example in a Docker container or over SSH.
-- GUI apps are installed by hand. The bootstrap must never need them, their files, or their directories.
+- It must work without a screen, for example in a Docker container or over SSH, and never need an app, its files or its
+  folders. Where there is a screen, it also brings the terminal app and its font. Only VS Code is installed by hand.
+- Small. A ready-made tool beats our own code, a tool's default beats a setting, and what nobody uses gets deleted.
+- The commands and keys stay as they are when the tool behind them changes.
 
 ## Design decisions
 
-- **chezmoi, not yadm**: templates, scripts that run when their inputs change and externals replace the
-  old bootstrap scripts. It is a single binary, so it installs without root.
-- **One setup, all or nothing.** No profiles. Differences only where the OS or a GUI forces them.
-- **Newest versions**: on Linux, every tool comes from pixi (conda-forge, no root), which is newer than apt, with two
-  exceptions that come from the system's packages (apt):
-  - the build toolchain (compiler, make, pkg-config): what it builds must match the system's libraries, and ROS 2
-    is built with it.
-- **cmake and ninja are uv tools on Linux** (Kitware's self-contained builds from PyPI): the newest, without root. Not
-  pixi's cmake: when a library is missing from the system, it silently uses the copy in its own environment
-  (curl, OpenSSL...) instead of failing. Tested; Kitware's does not. apt's cmake stays in `/usr/bin` as a fallback.
-  - zsh, because a login shell must be in `/etc/shells`, and a few tools that are the same version everywhere
-- **macOS: Homebrew instead of pixi.** It is on every Mac of mine anyway, so pixi would only duplicate it. The list is
-  `home/dot_Brewfile`; a new tool goes there and in `pixi-global.toml`. It includes cmake and ninja.
-  Homebrew's installer also installs the Xcode Command Line Tools, the toolchain. The install never upgrades what is already there.
-  Not Homebrew on Linux too:
-  it needs root for its prefix, and puts its whole `bin` in `PATH`, dependencies like python3 included, before the
-  system's that ROS 2 needs.
-  `.zprofile` puts Homebrew first in `PATH` again, because macOS changes the order in login shells.
-- **On Linux, apt is the only step that needs root**, and only when a package is missing. Without sudo and with packages
-  missing, the install fails and says what to ask an admin for.
-- **pixi** gives each tool its own environment and exposes only its command, so nothing else (python, node) lands
-  in `PATH`.
-- **Neovim** has every plugin and coc extension. On Linux it comes from pixi with node, a C
-  in its own environment. `~/.local/bin/nvim` runs it without activating that environment, so node does not
-  reach `PATH`, not even in `:terminal`. coc gets node's full path in `plugin/coc/config.vim`. No plugins that
-  need building.
-- **Python: the system's for the system, uv for everything of mine.** The system `python3` stays first in `PATH`
-  on Linux, for apt and ROS 2, and nothing of ours may shadow it. Everything else gets a Python that uv downloads
-  (`only-managed` in `~/.config/uv/uv.toml`), the newest one unless a project says otherwise. Each project has its
-  own venv and Python version (`uv sync`, `uv venv`). In zsh, `python` is `uv run python`: the project's inside a
-  project or venv, the newest elsewhere. Python commands are `uv tool install` (pipx's job). Scripts declare their
-  dependencies inline (`#!/usr/bin/env -S uv run --script`). Never `pip install` outside a venv.
-  `UV_VENV_SEED` puts pip in every venv.
-- **Downloads** (oh-my-zsh, zsh plugins) are chezmoi externals, in `home/.chezmoiexternal.toml`.
-- **Templates only where systems differ.** Prefer `.chezmoiignore` to skip a whole file over
-  templating its content.
-- **Fail loudly**: a step that fails must fail the install. No `|| true`. Tools that report errors but exit 0
-  (vim-plug) get their output checked.
+- **One list of tools**: `home/.chezmoidata/tools.toml`. The Brewfile, pixi's manifest, the apt and uv installs and the
+  checks are all made from it, so a tool cannot be on one system and missing on another by accident.
+- **One setup, all or nothing.** No profiles. Differences only where the system or a screen forces them.
+- **Fail loudly**: a step that fails must fail the install. No `|| true`. Only what needs a screen may be missing,
+  with a message.
+- **Newest versions, without root.** On Linux the tools come from pixi (conda-forge), and only these from apt:
+  - the C++ toolchain: what it builds must match the system's libraries, and ROS 2 is built with it
+  - zsh, because a login shell must be in `/etc/shells`, and a few tools that conda-forge does not have
+- **pixi** gives each tool its own environment and exposes only its command, so no other python, node or perl lands in
+  `PATH`. A tool that starts a shell (tmux, lazygit) would pass its environment on, so `.zshenv` takes it out again.
+- **cmake and ninja are uv tools on Linux** (Kitware's own builds from PyPI). Not pixi's cmake: when a library is missing
+  from the system, it silently uses the copy in its own environment instead of failing. Tested; Kitware's does not.
+- **macOS: Homebrew.** It is on every Mac of mine anyway. Its installer also brings the Command Line Tools, the
+  toolchain. The install only adds what is missing and never upgrades. Not Homebrew on Linux: it needs root, and puts its
+  own python3 in `PATH` before the system's, which ROS 2 needs.
+- **Python: the system's for the system, uv for everything of mine.** Nothing of ours may shadow `python3` on Linux.
+  Everything else gets a Python that uv downloads (`only-managed` in `~/.config/uv/uv.toml`). In zsh, `python` is
+  `uv run python`. Python commands are uv tools. Never `pip install` outside a venv.
+- **zsh without a framework.** `~/.config/shell/env.sh` is the environment of every shell, `.zshrc` only sets up the
+  interactive ones, and `.zprofile` puts Homebrew first again, because macOS changes the order in login shells. An alias
+  goes in `aliases.zsh`. What changes the current shell is a function, in its own file in `~/.config/zsh/functions`.
+  Everything else is a script in `~/.local/bin`, which must work from any shell and on both systems.
+- **Neovim uses what it has built in** (0.12 or newer): language servers, completion and the plugin manager. No node and
+  no plugins that need building. The plugins are at the revisions in `nvim-pack-lock.json`, and the install step checks
+  that they really are.
+- **Big programs that few scripts need** (ffmpeg, ImageMagick, Ghostscript) are not in the list. The scripts call them
+  through `on_demand`.
+- **Downloads** that are not tools (zsh plugins, the gdb dashboard, the font) are in `home/.chezmoiexternal.toml`.
+- **Templates only where systems differ.** To skip a whole file on one system, use `home/.chezmoiignore`.
 
 ## VS Code
 
-- Installed by hand on each computer. Settings Sync brings the settings, keybindings, snippets and extensions.
-- Do not track `settings.json`, `keybindings.json` or an extension list here.
-- If something ever does need a VS Code file, use it only when it exists, and skip it silently otherwise. It is in
-  `~/Library/Application Support/Code/User` on macOS and `~/.config/Code/User` on Linux.
-- `home/dot_config/nvim-vscode` is the Neovim config used inside VS Code. It loads files from
-  `home/dot_config/nvim`, so check both when changing either.
+- Installed by hand on each computer. Settings Sync brings the settings, keybindings, snippets and extensions, so none of
+  them is tracked here.
+- Whatever needs VS Code runs only where the `code` command exists, and is skipped silently elsewhere.
+- `home/dot_config/nvim-vscode` is the Neovim config used inside VS Code. It shares
+  `lua/options.lua` and `lua/keys.lua` with `home/dot_config/nvim`, so check both when changing those. The keybindings in
+  VS Code call `left_side`, so that name has to stay.
+- Float Explorer is in [its own repo](https://github.com/nachovizzo/float-explorer).
 
 ## Layout
 
 - `install.sh`: the entry point. Installs chezmoi into `~/.local/bin`, then runs `chezmoi init --apply`.
-- `home/.chezmoi.toml.tmpl`: chezmoi's config. `home/.chezmoiignore`: files skipped per OS.
-- `home/.chezmoiscripts/run_onchange_before_10-system-packages.sh`: the apt packages, and zsh as
-  login shell. On macOS, Homebrew.
-- `home/.chezmoiscripts/`: install steps. `run_onchange_` scripts run again when the hash in their comment changes.
-- `home/dot_pixi/manifests/pixi-global.toml`: the tools on Linux. `home/dot_Brewfile`: the tools on macOS.
-- `home/.chezmoiscripts/run_onchange_after_30-python-tools.sh`: the Python tools.
-- `test/docker.sh`: the install in a fresh container, then `test/verify.sh`, its checks. CI runs it.
-- `test/macos.sh`: the same on a Mac, in a throwaway home folder. CI runs it too.
-- `.config/yadm/encrypt` and `.local/share/yadm/archive`: the old yadm secrets, not installed. To be moved to
-  chezmoi encryption.
+- `home/.chezmoiscripts/`: the install steps, in the order of their numbers. Each runs again when its content changes.
+- `test/verify.sh`: checks an installed machine, with every file in `test/checks/` at the same time.
+- `test/docker.sh` and `test/macos.sh`: a clean install, then `verify.sh`. CI runs both.
+- `home/dot_claude`: my Claude Code setup. `/dotfiles-add` adds a tool and tests it on every platform.
+- `.config/yadm/encrypt` and `.local/share/yadm/archive`: the old yadm secrets, not installed. To be moved to chezmoi's
+  encryption.
 
 ## Working on this repo
 
-- Test every change in a fresh container before committing: `test/docker.sh ubuntu:26.04`. It installs the files
-  git would commit, uncommitted changes included. `DOCKER_PLATFORM=linux/amd64` for x86_64.
-  On a Mac, also `test/macos.sh`. They can run at the same time.
-- When a check is missing for something that broke, add it to `test/verify.sh`.
-- This Mac's home is installed from this clone (`sourceDir`). Edits here are not live until `chezmoi apply`: run it on
-  the real home only when asked.
-- Never commit `pip.conf`, it contains credentials. Stage files by name, not whole directories.
+- Test every change in a clean container before committing: `test/docker.sh ubuntu:26.04`. It installs the files git
+  would commit, uncommitted changes included. `DOCKER_PLATFORM=linux/amd64` for x86. On a Mac, also `test/macos.sh`.
+- When something broke and no check noticed, add one in `test/checks/`.
+- This Mac's home is installed from `~/Developer/dotfiles` (`sourceDir`). Edits there are not live until
+  `chezmoi apply`: run it on the real home only when asked.
+- The repo is public: no server names, users or keys. They go in `~/.zshrc_local` or `~/.secrets`.
+- Never commit `pip.conf`, it contains credentials. Stage files by name, not whole folders.
 - Pending work is in the TODO list in `README.md`.
