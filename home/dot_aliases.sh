@@ -6,7 +6,10 @@ alias df='df -h -xsquashfs -xtmpfs -xdevtmpfs'
 alias ll='ls -hltrBF --color=auto'
 alias meld='light_meld'
 alias mkae='make'
-alias py='ipython'
+# uv's Python: the project's inside a project or venv, the newest one elsewhere. Interactive shells only, so
+# scripts, apt and ROS 2 keep the system's python3
+alias python='uv run python'
+alias py='uv run --with ipython ipython'
 alias tkb='take build'
 alias tmux='tmux -2'
 alias ts='tmux new-session -s $(basename $(pwd))'

@@ -9,7 +9,7 @@ export PATH=$HOMEBREW_PREFIX/opt/clang-format/bin:$PATH
 export PATH=$HOMEBREW_PREFIX/opt/bin:$PATH
 
 # Others
-# uv venv includes pip, for projects whose Makefile calls it (kiss-icp: make install)
+# uv venv includes pip, for projects whose Makefile or docs call it
 export UV_VENV_SEED=1
 export EDITOR='nvim'
 export DATASETS=$HOME/data/

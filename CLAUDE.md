@@ -14,21 +14,26 @@ file, the README, the tests and CI stay out of it.
 - **chezmoi, not yadm**: templates, scripts that run when their inputs change and externals replace the
   old bootstrap scripts. It is a single binary, so it installs without root.
 - **One setup, all or nothing.** No profiles. Differences only where the OS or a GUI forces them.
-- **System packages from apt**: the compiler and build tools must match the system's libraries (ROS 2 is built
-  with them), so never a compiler from pixi or Homebrew. The only step that needs root, and only when a package
-  is missing. Without sudo and with packages missing, the install fails and says what to ask an admin for.
-- **pixi** (conda-forge, no root) only for tools that must be newer than the system's: Neovim with node, uv, fzf.
-  Each has its own environment and only its command is exposed, so nothing else (python, node) lands in `PATH`.
+- **Newest versions**: every tool comes from pixi (conda-forge, no root), which is newer than apt, with two
+  exceptions that come from the system's packages (apt):
+  - the build toolchain (compiler, make, cmake, pkg-config): what it builds must match the system's libraries, and
+    ROS 2 is built with it. pixi's cmake would find pixi's libraries before the system's
+  - zsh, because a login shell must be in `/etc/shells`, and a few tools that are the same version everywhere
+- **apt is the only step that needs root**, and only when a package is missing. Without sudo and with packages
+  missing, the install fails and says what to ask an admin for.
+- **pixi** gives each tool its own environment and exposes only its command, so nothing else (python, node) lands
+  in `PATH`.
 - **Neovim** has every plugin and coc extension. It comes from pixi with node, a C
   in its own environment. `~/.local/bin/nvim` runs it without activating that environment, so node does not
   reach `PATH`, not even in `:terminal`. coc gets node's full path in `plugin/coc/config.vim`. No plugins that
   need building.
-- **Python: uv, never the system's.** `~/.config/uv/uv.toml` sets `only-managed`, so tools, projects and scripts
-  get a Python that uv downloads. The system `python3` stays first in `PATH` on Linux, for ROS 2 and apt; nothing
-  of ours may shadow it. Python commands are `uv tool install` (pipx's job), scripts declare their dependencies
-  inline (`#!/usr/bin/env -S uv run --script`). Never `pip install` outside a venv. The default Python
-  (`~/.config/uv/.python-version`) is the newest one the packages I use have wheels for, not the newest.
-  `UV_VENV_SEED` puts pip in every venv, for Makefiles that call it.
+- **Python: the system's for the system, uv for everything of mine.** The system `python3` stays first in `PATH`
+  on Linux, for apt and ROS 2, and nothing of ours may shadow it. Everything else gets a Python that uv downloads
+  (`only-managed` in `~/.config/uv/uv.toml`), the newest one unless a project says otherwise. Each project has its
+  own venv and Python version (`uv sync`, `uv venv`). In zsh, `python` is `uv run python`: the project's inside a
+  project or venv, the newest elsewhere. Python commands are `uv tool install` (pipx's job). Scripts declare their
+  dependencies inline (`#!/usr/bin/env -S uv run --script`). Never `pip install` outside a venv.
+  `UV_VENV_SEED` puts pip in every venv.
 - **Downloads** (oh-my-zsh, zsh plugins) are chezmoi externals, in `home/.chezmoiexternal.toml`.
 - **Templates only where systems differ.** Prefer `.chezmoiignore` to skip a whole file over
   templating its content.
@@ -52,16 +57,14 @@ file, the README, the tests and CI stay out of it.
 - `home/.chezmoiscripts/`: install steps. `run_onchange_` scripts run again when the hash in their comment changes.
 - `home/dot_pixi/manifests/pixi-global.toml`: the pixi tools.
 - `home/.chezmoiscripts/run_onchange_after_30-python-tools.sh`: the Python tools.
-- `test/docker.sh`: the install in a fresh container, then `test/verify.sh` (its checks) and `test/kiss-icp.sh`
-  (the acceptance test: kiss-icp builds from source with `make install` and its visualizer draws). CI runs it.
+- `test/docker.sh`: the install in a fresh container, then `test/verify.sh`, its checks. CI runs it.
 - `.config/yadm/encrypt` and `.local/share/yadm/archive`: the old yadm secrets, not installed. To be moved to
   chezmoi encryption.
 
 ## Working on this repo
 
 - Test every change in a fresh container before committing: `test/docker.sh ubuntu:26.04`. It installs the files
-  git would commit, uncommitted changes included. `DOCKER_PLATFORM=linux/amd64` for x86_64, `SKIP_KISS_ICP=1`
-  for a quicker run. Look at `test/out/kiss-icp.png`.
+  git would commit, uncommitted changes included. `DOCKER_PLATFORM=linux/amd64` for x86_64.
 - When a check is missing for something that broke, add it to `test/verify.sh`.
 - Never run `chezmoi apply` against this Mac's home while it still uses yadm.
 - Never commit `pip.conf`, it contains credentials. Stage files by name, not whole directories.

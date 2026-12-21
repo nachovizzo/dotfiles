@@ -1,5 +1,5 @@
-# Tools that must be newer than the system's packages, installed without root by pixi from conda-forge into
-# ~/.pixi. Each has its own environment, and only the commands in `exposed` are put in ~/.pixi/bin, so the rest
+# Tools, installed without root by pixi from conda-forge into ~/.pixi, because it has newer versions than the
+# system's packages. Each has its own environment, and only the commands in `exposed` are put in ~/.pixi/bin, so the rest
 # (node, python) never reach PATH. System packages are in .chezmoiscripts/run_onchange_before_10-system-packages.sh
 version = 1
 
@@ -16,8 +16,34 @@ channels = ["conda-forge"]
 dependencies = { uv = "*" }
 exposed = { uv = "uv", uvx = "uvx" }
 
-# Newer than Ubuntu's, which has no `fzf --zsh` before 26.04
+
+# Shell tools
 [envs.fzf]
 channels = ["conda-forge"]
 dependencies = { fzf = "*" }
 exposed = { fzf = "fzf" }
+
+[envs.git]
+channels = ["conda-forge"]
+dependencies = { git = "*" }
+exposed = { git = "git" }
+
+[envs.htop]
+channels = ["conda-forge"]
+dependencies = { htop = "*" }
+exposed = { htop = "htop" }
+
+[envs.ripgrep]
+channels = ["conda-forge"]
+dependencies = { ripgrep = "*" }
+exposed = { rg = "rg" }
+
+[envs.tmux]
+channels = ["conda-forge"]
+dependencies = { tmux = "*" }
+exposed = { tmux = "tmux" }
+
+[envs.tree]
+channels = ["conda-forge"]
+dependencies = { tree = "*" }
+exposed = { tree = "tree" }

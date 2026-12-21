@@ -12,25 +12,27 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/nachovizzo/dotfiles/main/i
 
 `--branch NAME` installs another branch. Linux with apt (Debian, Ubuntu) only for now.
 
-| From             | What                                                                         |
-| ---------------- | ---------------------------------------------------------------------------- |
-| apt (system)     | compiler and build tools, cmake, git, zsh, tmux, ripgrep, htop, tree, xclip  |
-| pixi (no root)   | Neovim with node for coc, uv, fzf: newer than the system's                   |
-| uv (no root)     | Python, and ruff, ipython, black, isort, docformatter                        |
+| From             | What                                                                  |
+| ---------------- | --------------------------------------------------------------------- |
+| apt (system)     | build toolchain (gcc, make, cmake, pkg-config), zsh, curl, unzip, xclip, xsel |
+| pixi (no root)   | everything else, newer than apt: Neovim with node, git, tmux, fzf, rg, htop, tree, uv |
+| uv (no root)     | Python, and ruff, black, isort, docformatter                          |
 
 Without sudo, the install works only if the system packages are already there. Otherwise it fails and prints the
 `apt-get install` line to ask an admin for.
 
 ## Python
 
-uv, and never the system's Python, which stays for ROS 2 and apt. The default Python is 3.14, in
-`~/.config/uv/.python-version`.
+The system's `python3` is for the system: apt and ROS 2 use it, and nothing here replaces it in `PATH`. Everything
+else uses a Python from uv, the newest one unless a project asks for another.
 
 | To                                   | Run                                                        |
 | ------------------------------------ | ---------------------------------------------------------- |
+| a Python prompt                      | `python` or `py` (ipython): the project's in a project, the newest elsewhere |
+| start a project                      | `uv init`, then `uv add numpy`. Its venv and Python version are its own |
+| work on someone else's project       | `uv venv && . .venv/bin/activate`, then `pip install -e .` or `make install` |
 | install a Python command, like pipx  | `uv tool install ruff`                                     |
 | run one without installing it        | `uvx ruff check`                                           |
-| work on a project                    | `uv venv && . .venv/bin/activate`, then `pip` or `make install` |
 | a script with its own dependencies   | `#!/usr/bin/env -S uv run --script`, see `ply_to_pcd`      |
 | a venv on the system Python (ROS 2)  | `uv venv --python /usr/bin/python3 --system-site-packages` |
 
@@ -40,14 +42,11 @@ uv, and never the system's Python, which stays for ROS 2 and apt. The default Py
 test/docker.sh ubuntu:26.04
 ```
 
-Installs this clone in a fresh container, runs `test/verify.sh`, then builds kiss-icp from source and screenshots
-its visualizer into `test/out/kiss-icp.png`.
+Installs this clone in a fresh container as a user with sudo, then runs `test/verify.sh`.
 
 ## TODO
 
-- [ ] macOS: Xcode Command Line Tools and Homebrew for the system packages, and a CI job
-- [ ] kiss-icp: update `cmake.minimum-version` and `cmake.verbose` in `python/pyproject.toml` upstream. Until then
-      `test/kiss-icp.sh` patches them
+- [ ] macOS: Xcode Command Line Tools for the build toolchain, pixi for the rest, and a CI job
 - [ ] Secrets: move the yadm archive to chezmoi's GPG encryption
 - [ ] Fonts: install SFMono Nerd Font where there is a GUI. `home/dot_config/fonts/install_fonts.sh` is not run yet,
       and its Linux part deletes every `*.tar.gz` and `SF*` in the current directory

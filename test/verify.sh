@@ -17,7 +17,7 @@ quiet() { # the command must succeed without printing anything
   [ -z "$out" ] || { echo "$out"; return 1; }
 }
 
-for tool in chezmoi zsh tmux nvim git fzf rg uv ruff ipython black isort docformatter gcc g++ make cmake; do
+for tool in chezmoi zsh tmux nvim git fzf rg htop tree uv ruff black isort docformatter gcc g++ make cmake; do
   check "$tool is installed" command -v "$tool"
 done
 check "nvim starts without errors" quiet nvim --headless +'if v:errmsg != "" | echo v:errmsg | cquit | endif' +qa
@@ -78,6 +78,12 @@ scripts_resolve() { # their dependencies exist for this machine, without install
   for script in ply_to_pcd visualize_ply; do uv tree --quiet --script "$HOME/.local/bin/$script" >/dev/null || return 1; done
 }
 check "python3 is the system's" python3_is_system
+python_alias_is_newest() { # in an interactive zsh, outside any project
+  version=$(cd /tmp && zsh -ic 'python -c "import sys; print(sys.version_info >= (3, 15))"' 2>/dev/null | tail -1)
+  [ "$version" = True ] || { echo "python in zsh: $version"; return 1; }
+}
+check "python in zsh is uv's newest" python_alias_is_newest
+check "tools come from pixi, newer than apt's" sh -c 'for t in git tmux rg htop tree fzf; do case $(command -v $t) in "$HOME"/.pixi/*) ;; *) echo "$t: $(command -v $t)"; exit 1 ;; esac; done'
 check "Python tools use a Python from uv" tools_use_uv_python
 check "ruff runs" ruff --version
 check "Python scripts resolve" scripts_resolve

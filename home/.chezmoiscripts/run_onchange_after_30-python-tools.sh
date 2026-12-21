@@ -4,6 +4,6 @@
 set -eu
 export PATH="$HOME/.pixi/bin:$HOME/.local/bin:$PATH"
 # black, isort and docformatter: Neoformat's Python formatters, see nvim/ftplugin/python.vim
-for tool in ruff ipython black isort docformatter; do
+for tool in ruff black isort docformatter; do
   uv tool install --quiet "$tool"
 done

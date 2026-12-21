@@ -1,9 +1,13 @@
 #!/bin/sh
-# System packages: the compiler and build tools, which must match the system's libraries (ROS 2 is built with
-# them too), and the shell tools. The only step that needs root, and only when a package is missing: on a machine
-# that has them all, no sudo is needed. Runs again when this file changes.
+# System packages. Everything else comes from pixi, which has newer versions. Here only:
+#  - the build toolchain (compiler, make, cmake, pkg-config): what it builds must match the system's libraries,
+#    and ROS 2 is built with it too. pixi's cmake would find pixi's libraries before the system's
+#  - zsh: a login shell must be in /etc/shells, and pixi's is the same version
+#  - curl and unzip, needed before pixi, and xclip and xsel, the same version everywhere
+# The only step that needs root, and only when a package is missing: on a machine that has them all, no sudo is
+# needed. Runs again when this file changes.
 set -eu
-packages="build-essential cmake pkg-config git curl unzip zsh tmux ripgrep htop tree xclip xsel"
+packages="build-essential cmake pkg-config curl unzip zsh xclip xsel"
 
 if [ "$(uname -s)" != Linux ]; then
   echo "system packages: $(uname -s) is not supported yet" >&2

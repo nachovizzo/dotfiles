@@ -1,6 +1,7 @@
 #!/usr/bin/env -S uv run --script
-# Its dependencies, installed by uv the first time it runs
+# Its dependencies, installed by uv the first time it runs. open3d has no wheels for Python 3.15 yet
 # /// script
+# requires-python = ">=3.12,<3.15"
 # dependencies = ["click", "matplotlib", "numpy", "open3d", "plyfile"]
 # ///
 # @author    Ignacio Vizzo     [ivizzo@uni-bonn.de]
