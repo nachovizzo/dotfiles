@@ -1,0 +1,23 @@
+#!/bin/sh
+# Installs the tools in .chezmoidata/tools.toml, except apt's. Runs again when that file changes:
+# {{ include ".chezmoidata/tools.toml" | sha256sum }}
+set -eu
+export PATH="/opt/homebrew/bin:$HOME/.pixi/bin:$HOME/.local/bin:$PATH"
+{{ if eq .chezmoi.os "darwin" }}
+# --no-upgrade: only add what is missing. When to upgrade Homebrew's packages is up to brew upgrade
+brew bundle install --no-upgrade --file="$HOME/.Brewfile"
+{{ else }}
+if ! command -v pixi >/dev/null; then
+  curl -fsSL https://pixi.sh/install.sh | PIXI_NO_PATH_UPDATE=1 bash
+fi
+pixi global sync
+{{ end }}
+# Python packages, each in its own environment with a Python from uv. The first one alone, because it downloads Python
+uv python install --quiet
+printf '%s\n' {{ range $name, $tool := .tools }}
+{{-   if eq (dig (ternary "macos" "linux" (eq $.chezmoi.os "darwin")) (dig "from" "" $tool) $tool) "uv" }}
+{{-     dig "package" $name $tool }} {{ end }}
+{{- end }}| xargs -P 8 -n 1 uv tool install --quiet
+
+# The next zsh looks for completions again
+rm -f "$HOME/.cache/zsh/compdump"

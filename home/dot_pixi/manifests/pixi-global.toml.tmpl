@@ -1,0 +1,12 @@
+# Made from .chezmoidata/tools.toml in the dotfiles: add tools there. Update them with: pixi global update
+# Each tool has its own environment, and only its commands are put in ~/.pixi/bin, so that the rest (python, perl) never
+# reaches PATH
+version = 1
+{{ range $name, $tool := .tools }}
+{{-   if eq (dig "linux" (dig "from" "pixi" $tool) $tool) "pixi" }}
+[envs.{{ $name }}]
+channels = ["conda-forge"]
+dependencies = { {{ dig "pixi" (dig "package" $name $tool) $tool }} = "*" }
+exposed = { {{- range $i, $command := dig "commands" (list $name) $tool }}{{ if $i }},{{ end }} {{ $command }} = "{{ $command }}"{{ end }} }
+{{   end }}
+{{- end -}}

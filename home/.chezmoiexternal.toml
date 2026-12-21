@@ -1,21 +1,18 @@
-# Downloaded by chezmoi on apply, and again once a week
-
-[".oh-my-zsh"]
+# Downloaded by chezmoi on apply. The zsh plugins again once a week
+{{ range list "Aloxaf/fzf-tab" "zsh-users/zsh-autosuggestions" "zsh-users/zsh-syntax-highlighting" }}
+[".config/zsh/plugins/{{ base . }}"]
     type = "archive"
-    url = "https://github.com/ohmyzsh/ohmyzsh/archive/master.tar.gz"
-    stripComponents = 1
-    refreshPeriod = "168h"
-
-[".config/zsh/custom/plugins/zsh-autosuggestions"]
-    type = "archive"
-    url = "https://github.com/zsh-users/zsh-autosuggestions/archive/master.tar.gz"
-    stripComponents = 1
+    url = "https://github.com/{{ . }}/archive/master.tar.gz"
     exact = true
-    refreshPeriod = "168h"
-
-[".config/zsh/custom/plugins/fzf-tab"]
-    type = "archive"
-    url = "https://github.com/Aloxaf/fzf-tab/archive/master.tar.gz"
     stripComponents = 1
-    exact = true
     refreshPeriod = "168h"
+{{ end }}
+
+# The font for the terminal and VS Code, where there is a screen
+{{ if or (eq .chezmoi.os "darwin") (stat "/usr/share/wayland-sessions") (stat "/usr/share/xsessions") }}
+["{{ if eq .chezmoi.os "darwin" }}Library/Fonts{{ else }}.local/share/fonts{{ end }}"]
+    type = "archive"
+    url = "https://github.com/epk/SF-Mono-Nerd-Font/archive/refs/tags/v18.0d1e1.0.tar.gz"
+    include = ["*/*.otf"]
+    stripComponents = 1
+{{ end }}

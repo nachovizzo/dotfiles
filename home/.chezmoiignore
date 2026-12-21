@@ -1,13 +1,10 @@
-{{- /* Target paths that are not installed. Everything else in home/ is. */ -}}
-{{ if ne .chezmoi.os "linux" }}
+{{- /* Files that this system does not get. Everything else in home/ is installed. */ -}}
+{{ if eq .chezmoi.os "darwin" }}
+.config/gdb
 .config/keyboard
-# Tools come from Homebrew instead
 .pixi
-.local/bin/nvim
-.chezmoiscripts/10-pixi-tools.sh
-{{ end }}
-{{ if ne .chezmoi.os "darwin" }}
+{{ else }}
 .Brewfile
+.lldbinit
 .zprofile
-.chezmoiscripts/10-homebrew-tools.sh
 {{ end }}

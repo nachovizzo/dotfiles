@@ -1,0 +1,68 @@
+#!/bin/sh
+# What comes from the system, before anything else. The only step that needs root, and only when something is missing.
+# Runs again when it changes.
+#
+# macOS: Homebrew, whose installer also installs the Command Line Tools (the C++ toolchain).
+# Linux: with apt, only what has to come from there:
+#  - the C++ toolchain, because what it builds must match the system's libraries, and ROS 2 is built with it. apt's
+#    cmake stays in /usr/bin for projects too old for the newest one
+#  - zsh, because a login shell must be in /etc/shells
+#  - small tools that are the same version everywhere, and the ones that tools.toml says come from apt
+set -eu
+{{ if eq .chezmoi.os "darwin" }}
+if [ ! -x /opt/homebrew/bin/brew ]; then
+  if [ "$(uname -m)" != arm64 ]; then
+    echo "system packages: only Macs with Apple silicon are supported" >&2
+    exit 1
+  fi
+  installer=$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)
+  /bin/bash -c "$installer"
+fi
+# Homebrew without the Command Line Tools: its installer did not run here, so ask for them
+if ! xcode-select -p >/dev/null 2>&1; then
+  echo "system packages: the Command Line Tools are missing. Run xcode-select --install, then install again" >&2
+  exit 1
+fi
+{{ else }}
+packages="build-essential cmake pkg-config curl zsh less xclip openssh-client fuse3
+{{- range $name, $tool := .tools }}
+{{-   if eq (dig "linux" "" $tool) "apt" }} {{ dig "package" $name $tool }}{{ end }}
+{{- end }}"
+
+if ! command -v apt-get >/dev/null 2>&1; then
+  echo "system packages: only Debian and Ubuntu (apt) are supported" >&2
+  exit 1
+fi
+if [ "$(id -u)" = 0 ]; then sudo=; else sudo=sudo; fi
+
+missing=
+for package in $packages; do
+  dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q 'ok installed' || missing="$missing $package"
+done
+if [ -n "$missing" ]; then
+  if [ -n "$sudo" ] && ! command -v sudo >/dev/null 2>&1; then
+    echo "system packages: missing$missing, and there is no sudo to install them. Ask an admin to run:" >&2
+    echo "  sudo apt-get install$missing" >&2
+    exit 1
+  fi
+  echo "system packages: installing$missing"
+  $sudo apt-get update -qq
+  # shellcheck disable=SC2086 # one argument per package
+  $sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends $missing
+fi
+
+# Apps, where there is a screen. Nothing here needs them, so without sudo this only says how to get them
+if [ -d /usr/share/wayland-sessions ] || [ -d /usr/share/xsessions ]; then
+  for app in {{ keys .desktop | sortAlpha | join " " }}; do
+    snap list "$app" >/dev/null 2>&1 || $sudo snap install "$app" --classic ||
+      echo "system packages: $app is not installed. Ask an admin to run: sudo snap install $app --classic" >&2
+  done
+fi
+
+# zsh as the login shell, where sudo allows it without a password. Elsewhere ~/.profile switches to zsh
+user=$(id -un)
+zsh=$(command -v zsh)
+if [ "$(getent passwd "$user" | cut -d: -f7)" != "$zsh" ] && { [ -z "$sudo" ] || sudo -n true 2>/dev/null; }; then
+  $sudo chsh -s "$zsh" "$user"
+fi
+{{ end -}}
