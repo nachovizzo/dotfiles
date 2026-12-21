@@ -12,6 +12,7 @@ alias rd='rmdir'
 alias de='cd ~/dev'
 alias deko='cd ~/Desktop'
 alias taker='take "$(mktemp -d)"'
+alias history='fc -l 1' # all of it, not the last 16
 alias -- -='cd -'
 alias ...='../..' ....='../../..' .....='../../../..'
 alias d='dirs -v | head -10'

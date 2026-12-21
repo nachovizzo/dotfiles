@@ -29,7 +29,8 @@ VS Code is the only thing to install by hand. Sign in to Settings Sync, and it i
 | `tldr tar`                           | [tealdeer](https://tealdeer-rs.github.io/tealdeer/): examples instead of a manual                     |
 | `python`, `pipx`                     | [uv](https://docs.astral.sh/uv/)                                                                      |
 
-New ones worth ten minutes: `lazygit` (or `lg`), `gh`, `fd`, and Ctrl-R, Ctrl-T and Alt-C in the terminal.
+New ones worth ten minutes: `lazygit` (or `lg`), `gh`, `fd`, and in the terminal Ctrl-R (history), Ctrl-T (files) and
+Alt-C (folders; on a Mac, Escape and then c).
 `command ls` runs the original of any of them.
 
 ## My own commands

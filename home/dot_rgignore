@@ -1,4 +1,4 @@
-# What ripgrep, and so ag and Neovim, skips in every project. rg -uu and ag -u search these too
+# What ripgrep, and so ag and Neovim, skips everywhere in the home folder. rg -uu and ag -u search these too
 deleted
 data/
 data_volume/

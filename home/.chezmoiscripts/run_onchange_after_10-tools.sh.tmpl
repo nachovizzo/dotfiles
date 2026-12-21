@@ -21,5 +21,8 @@ printf '%s\n' {{ range $name, $tool := .tools }}
 {{-     dig "package" $name $tool }} {{ end }}
 {{- end }}| xargs -P 8 -n 1 uv tool install --quiet
 
+# The examples that tldr shows
+tldr --update --quiet
+
 # The next zsh looks for completions again
 rm -f "$HOME/.cache/zsh/compdump"

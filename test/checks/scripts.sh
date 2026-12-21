@@ -36,6 +36,9 @@ merges() {
 }
 zips() { folder; mkdir 'my things'; echo x >'my things/x'; zip_folder 'my things/' >/dev/null 2>&1 && ouch list 'my things.zip' 2>/dev/null | grep -q x; }
 runs_docker() { folder; run_docker_cwd image ls; is "$(cat "$work/ran")" "run --rm -it -u $(id -u):$(id -g) -v $PWD:/workspace -w /workspace image ls"; }
+copies_or_complains() { # over SSH without a terminal nothing can be copied, and it has to say so
+  SSH_CONNECTION=x perl -MPOSIX -e 'fork and do { wait; exit $? >> 8 }; setsid; exec "sh -c \"echo x | xcopy\""' 2>&1 | grep -q 'no clipboard'
+}
 waits_for_a_port() {
   python3 -c 'import socket, time; s = socket.socket(); s.bind(("127.0.0.1", 0)); s.listen(); print(s.getsockname()[1], flush=True); time.sleep(20)' >"$work/port" &
   server=$!; while [ ! -s "$work/port" ]; do sleep 0.1; done
@@ -55,6 +58,7 @@ builds_a_project() { # what create_cpp_project copies, and its session in tmux
 check "scripts are valid" are_valid
 check "get_remote and open_remote" remotes
 check "grab" copies_paths
+check "xcopy says when it cannot copy" copies_or_complains
 check "replace_word" replaces
 check "cpp_sources" finds_cpp
 check "check_includes and check_imports" lists_includes
