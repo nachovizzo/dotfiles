@@ -1,17 +1,19 @@
 #!/bin/sh
 # The parts of /dotfiles-add that need no thinking. Usage: tool.sh STEP NAME, in this order:
-#   where   shows where the tool can come from
-#   start   makes a copy of the dotfiles on its own branch, to add the tool there, and prints its folder
-#   ship    tests that copy in a clean container, opens a pull request, waits for CI, merges it and installs the tool
-#           here. It stops at the first thing that fails, and can run again after a correction
-#   cancel  deletes the copy and its branch, here and on GitHub
+#   where    shows where the tool can come from
+#   start    makes a copy of the dotfiles on its own branch, to add the tool there, and prints its folder
+#   ship     tests that copy in a clean container, opens a pull request, waits for CI, merges it and installs the tool
+#            here. It stops at the first thing that fails, and can run again after a correction
+# And when needed:
+#   install  installs the merged tools here, when ship could not
+#   cancel   deletes the copy and its branch, here and on GitHub
 set -eu
-[ $# = 2 ] || { sed -n '2,8s/^# //p' "$0" >&2; exit 2; }
+[ $# = 2 ] || { sed -n '2,10s/^# //p' "$0" >&2; exit 2; }
 step=$1 name=$2
 repo=$(chezmoi execute-template '{{ .chezmoi.workingTree }}')
 base=${DOTFILES_BASE:-main} # another branch, to test this script
 branch=add-$name
-copy=${TMPDIR:-/tmp}/dotfiles-$branch
+copy=$(cd "${TMPDIR:-/tmp}" && pwd)/dotfiles-$branch
 list=home/.chezmoidata/tools.toml
 
 # get URL JQ-FILTER: prints nothing when the page does not exist
@@ -20,7 +22,7 @@ get() {
 }
 
 where() {
-  if grep -nE "^$name *=|\"$name\"" "$repo/$list"; then echo "^ already in the list"; fi
+  echo "In the list now: $(sed -n 's/^\([a-z][a-z0-9-]*\) = {.*/\1/p' "$repo/$list" | tr '\n' ' ')"
   echo "Homebrew"
   get "https://formulae.brew.sh/api/formula/$name.json" '"  \(.name) \(.versions.stable): \(.desc) \(.homepage)"'
   get "https://formulae.brew.sh/api/cask/$name.json" '"  app: \(.token) \(.version): \(.desc) \(.homepage)"'
@@ -85,22 +87,26 @@ ship() {
   done
   gh pr merge "$branch" --squash
   cancel
+  install
+}
 
-  # Only the tools: other changes that wait for a chezmoi apply keep waiting
+# Only the tools: other changes that wait for a chezmoi apply keep waiting
+install() {
   if [ "$(git -C "$repo" branch --show-current)" != "$base" ] || [ -n "$(git -C "$repo" status --porcelain)" ]; then
-    echo "tool.sh: merged, but not installed here, because $repo has uncommitted changes or is not on $base"
+    echo "tool.sh: $name is merged but not installed here, because $repo has uncommitted changes or is not on $base"
     exit 1
   fi
-  git -C "$repo" pull -q --ff-only
+  git -C "$repo" pull -q --ff-only origin "$base"
   if [ "$(uname -s)" = Darwin ]; then
     chezmoi apply --no-tty ~/.Brewfile ~/.chezmoiscripts/10-tools.sh
   else
     chezmoi apply --no-tty ~/.chezmoiscripts/10-system-packages.sh ~/.pixi/manifests/pixi-global.toml ~/.chezmoiscripts/10-tools.sh
   fi
-  echo "Merged and installed"
+  echo "$name is merged and installed"
 }
 
 cancel() {
+  cd "$repo" # ship calls this from the copy
   git -C "$repo" worktree remove --force "$copy"
   git -C "$repo" branch -q -D "$branch"
   if git -C "$repo" ls-remote --exit-code --heads origin "$branch" >/dev/null; then
@@ -109,6 +115,6 @@ cancel() {
 }
 
 case $step in
-where | start | ship | cancel) "$step" ;;
+where | start | ship | install | cancel) "$step" ;;
 *) echo "tool.sh: there is no step called $step" >&2; exit 2 ;;
 esac

@@ -1,10 +1,8 @@
+# What ripgrep, and so ag and Neovim, skips in every project. rg -uu and ag -u search these too
 deleted
-
 data/
 data_volume/
-
 .git/
-
 build/
 devel/
 install/

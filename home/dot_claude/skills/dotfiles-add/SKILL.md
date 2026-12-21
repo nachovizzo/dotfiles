@@ -16,8 +16,8 @@ below is the command I will type, such as `rg`.
      descriptions and homepages. Where a source shows nothing, look up the names it may have there (`ripgrep`, `git-delta`).
    - Prefer Homebrew and conda-forge. PyPI (`from = "uv"`) is for Python tools, and for programs that have wheels for
      every platform. apt is the last choice, because it needs root.
-   - Stop and tell me if it is in the list already, if a tool in the list does the same job (name it, and ask), or if it
-     does not exist for one of macOS arm64, Linux x86_64 and Linux arm64.
+   - Stop here and tell me if it is in the list already, if a tool in the list does the same job (name it, and ask), or if
+     it does not exist for one of macOS arm64, Linux x86_64 and Linux arm64.
 2. Run `"${CLAUDE_SKILL_DIR}/tool.sh" start NAME`. It prints a folder. In the `tools.toml` of that folder, add one line in
    the right group, sorted by name, with only what differs from the defaults. A program with a window goes in `[desktop]`.
 3. Run `"${CLAUDE_SKILL_DIR}/tool.sh" ship NAME` in the background, and tell me that I can keep working. It takes about 10

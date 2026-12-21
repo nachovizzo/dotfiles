@@ -47,6 +47,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: sudo mkdir -p /usr/share/wayland-sessions
+      - run: rm ~/.bash_profile # GitHub's, for nvm. No real Ubuntu has it, and with it bash ignores ~/.profile
       - run: sh install.sh --source "$PWD"
       - run: sh test/verify.sh
 

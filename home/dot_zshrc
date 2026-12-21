@@ -40,7 +40,7 @@ zstyle ':completion:*:git-checkout:*' sort false # newest branches first
 # Tools. fzf: Ctrl-R searches the history, Ctrl-T files, Alt-C folders. zoxide: z NAME jumps to a folder used before
 export FZF_DEFAULT_COMMAND='fd --hidden --exclude .git' FZF_CTRL_T_COMMAND='fd --hidden --exclude .git'
 export FZF_ALT_C_COMMAND='fd --type directory --hidden --exclude .git'
-source <(fzf --zsh)
+[[ -n $TTY ]] && source <(fzf --zsh) # only keys, which need a terminal
 source <(zoxide init zsh)
 [[ -f /.dockerenv ]] && export DOCKER_ENV=1 # the prompt shows the container's name
 source <(starship init zsh --print-full-init)

@@ -11,6 +11,8 @@ if ! command -v pixi >/dev/null; then
   curl -fsSL https://pixi.sh/install.sh | PIXI_NO_PATH_UPDATE=1 bash
 fi
 pixi global sync
+# It leaves the completions of removed tools behind, and zsh complains about them
+find "$HOME/.pixi/completions" -xtype l -delete
 {{ end }}
 # Python packages, each in its own environment with a Python from uv. The first one alone, because it downloads Python
 uv python install --quiet

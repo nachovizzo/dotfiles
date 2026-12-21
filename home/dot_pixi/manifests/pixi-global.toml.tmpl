@@ -4,9 +4,10 @@
 version = 1
 {{ range $name, $tool := .tools }}
 {{-   if eq (dig "linux" (dig "from" "pixi" $tool) $tool) "pixi" }}
-[envs.{{ $name }}]
+{{-     $package := dig "pixi" (dig "package" $name $tool) $tool }}
+[envs.{{ $package }}]
 channels = ["conda-forge"]
-dependencies = { {{ dig "pixi" (dig "package" $name $tool) $tool }} = "*" }
+dependencies = { {{ $package }} = "*" }
 exposed = { {{- range $i, $command := dig "commands" (list $name) $tool }}{{ if $i }},{{ end }} {{ $command }} = "{{ $command }}"{{ end }} }
 {{   end }}
 {{- end -}}

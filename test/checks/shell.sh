@@ -23,7 +23,10 @@ login_shell_is_zsh() {
   shell=$(getent passwd "$(id -un)" | cut -d: -f7)
   case $shell in */zsh) ;; *) echo "login shell is $shell"; return 1 ;; esac
 }
-login_switches_to_zsh() { printf 'echo "shell=$ZSH_NAME"; exit\n' | in_terminal bash -li | grep -q shell=zsh; }
+login_switches_to_zsh() {
+  out=$(printf 'echo "shell=$ZSH_NAME"; exit\n' | in_terminal bash -li)
+  case $out in *shell=zsh*) ;; *) echo "$out"; return 1 ;; esac
+}
 bash_keeps_its_command() { bash -lic 'echo kept' 2>/dev/null | grep -q kept; }
 
 check "zsh starts without output" quiet in_terminal zsh -i -c exit
