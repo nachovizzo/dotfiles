@@ -1,0 +1,20 @@
+theme = Dracula
+font-family = SFMono Nerd Font
+# Points are a third larger on Linux
+font-size = {{ if eq .chezmoi.os "darwin" }}15{{ else }}10{{ end }}
+window-padding-x = 10
+window-padding-y = 10
+cursor-style-blink = false
+
+# Selecting text copies it. On Linux also for the middle mouse button
+copy-on-select = both
+keybind = shift+insert=paste_from_clipboard
+
+# Close and quit without asking
+confirm-close-surface = false
+
+# ssh, sudo and containers know this terminal, and not xterm-ghostty
+term = xterm-256color
+
+# Option types accents. With a U.S. keyboard layout Ghostty would make it Alt
+macos-option-as-alt = false

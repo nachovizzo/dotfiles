@@ -1,43 +1,80 @@
 [user]
-    email = ignaciovizzo@gmail.com
-    name = Ignacio Vizzo
+	name = Ignacio Vizzo
+	email = ignaciovizzo@gmail.com
 [core]
-    editor = nvim
-    pager = diff-so-fancy | less --tabs=4 -RFX
-	excludesFile = ~/.gitignore
-[filter "lfs"]
-    clean = git-lfs clean -- %f
-    smudge = git-lfs smudge -- %f
-    process = git-lfs filter-process
-    required = true
-[push]
-	default = current
-[diff]
-    tool = meld
-[merge]
-	tool = meld
-[difftool]
-    prompt = false
-[color]
-    ui = true
-[pager]
-    branch = false
-[color "diff"]
-    meta = 11
-    frag = magenta bold
-    func = 146 bold
-    commit = yellow
-    old = red
-    new = green
-    whitespace = red reverse
-[interactive]
-    diffFilter = diff-so-fancy --patch
-[diff-so-fancy]
-	markEmptyLines = false
+	editor = nvim
+	pager = delta
 [init]
 	defaultBranch = main
-[alias]
-  patch = !git --no-pager diff
-	bb = !better-branch.sh
+[push]
+	default = current
+	autoSetupRemote = true
+[fetch]
+	prune = true
+[branch]
+	sort = -committerdate
+[tag]
+	sort = -version:refname
+[pager]
+	branch = false
+[diff]
+	algorithm = histogram
+	tool = nvimdiff
+[difftool]
+	prompt = false
+[merge]
+	conflictStyle = zdiff3
+	tool = nvimdiff
+[mergetool]
+	prompt = false
 [rerere]
 	enabled = true
+[alias]
+	# The plain diff, to save it as a patch
+	patch = !git --no-pager diff
+	# Branches with commits that this one lacks, by last commit: how many ahead and behind, name, date, author, subject
+	bb = branch --sort=-committerdate --format='%(color:green)%(align:9)%(ahead-behind:HEAD)%(end) %(color:blue)%(align:40)%(refname:short)%(end) %(color:yellow)%(align:20)%(committerdate:relative)%(end) %(color:cyan)%(authorname)%(color:reset) %(contents:subject)' --no-merged HEAD
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+
+# git's own colors. delta uses them too
+[color "diff"]
+	meta = 11
+	frag = magenta bold
+	func = 146 bold
+	commit = yellow
+	old = red
+	new = green
+	whitespace = red reverse
+[interactive]
+	diffFilter = delta --color-only
+# The look of diff-so-fancy, plus syntax highlighting in the lines that did not change
+[delta]
+	diff-so-fancy = true
+	# Without dark, delta asks the terminal for its colors every time, although the theme has a name
+	dark = true
+	syntax-theme = Monokai Extended
+	zero-style = syntax
+	# -X: the diff stays on the screen after leaving less
+	pager = less -RFX
+	tabs = 4
+	commit-style = raw
+	file-modified-label = modified:
+	file-removed-label = deleted:
+	right-arrow = to
+	file-decoration-style = 11 ul ol
+	hunk-label = @
+	hunk-header-style = file line-number 146 bold
+	hunk-header-file-style = magenta bold
+	hunk-header-line-number-style = magenta bold
+	hunk-header-decoration-style = none
+	minus-emph-style = red reverse
+	plus-emph-style = green reverse
+	blame-palette = normal 237 239
+
+# What belongs to one machine only. Not tracked, and may not exist
+[include]
+	path = ~/.config/git/local

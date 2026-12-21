@@ -16,3 +16,10 @@
     include = ["*/*.otf"]
     stripComponents = 1
 {{ end }}
+
+# gdb's dashboard, in the version of this commit
+{{ if eq .chezmoi.os "linux" }}
+[".config/gdb/dashboard"]
+    type = "file"
+    url = "https://raw.githubusercontent.com/cyrus-and/gdb-dashboard/7b9b1260a8b3e9dd57b6cbf302bdfba71cec4014/.gdbinit"
+{{ end }}

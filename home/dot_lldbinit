@@ -1,0 +1,4 @@
+# Every stop shows more of the source, the variables and the callers, like gdb's dashboard on Linux
+settings set stop-line-count-before 6
+settings set stop-line-count-after 6
+target stop-hook add -o 'frame variable' -o 'thread backtrace --count 5'
