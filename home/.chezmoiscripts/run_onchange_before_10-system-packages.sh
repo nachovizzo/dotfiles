@@ -1,8 +1,8 @@
 #!/bin/sh
 # System packages. Everything else comes from pixi, which has newer versions. Here only:
-#  - the build toolchain (compiler, make, cmake, pkg-config): what it builds must match the system's libraries,
-#    and ROS 2 is built with it too. Not pixi's cmake: when a library is missing from the system, it falls back to
-#    the copy in its own environment (curl, OpenSSL...) instead of failing
+#  - the build toolchain (compiler, make, pkg-config): what it builds must match the system's libraries, and ROS 2
+#    is built with it too. The newest cmake and ninja are uv tools, see run_onchange_after_30-python-tools.sh; apt's
+#    cmake stays in /usr/bin for projects too old for it
 #  - zsh: a login shell must be in /etc/shells, and pixi's is the same version
 #  - curl and unzip, needed before pixi, and xclip and xsel, the same version everywhere
 # The only step that needs root, and only when a package is missing: on a machine that has them all, no sudo is

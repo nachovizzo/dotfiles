@@ -17,7 +17,7 @@ quiet() { # the command must succeed without printing anything
   [ -z "$out" ] || { echo "$out"; return 1; }
 }
 
-for tool in chezmoi zsh tmux nvim git fzf rg htop tree uv ruff black isort docformatter gcc g++ make cmake; do
+for tool in chezmoi zsh tmux nvim git fzf rg htop tree uv ruff black isort docformatter gcc g++ make cmake ninja; do
   check "$tool is installed" command -v "$tool"
 done
 check "nvim starts without errors" quiet nvim --headless +'if v:errmsg != "" | echo v:errmsg | cquit | endif' +qa
@@ -42,7 +42,21 @@ login_shell_is_zsh() {
   shell=$(getent passwd "$(id -un)" | cut -d: -f7)
   case $shell in */zsh) ;; *) echo "login shell is $shell"; return 1 ;; esac
 }
+cmake_is_uvs() {
+  for tool in cmake ninja; do
+    [ "$(command -v $tool)" = "$HOME/.local/bin/$tool" ] || { echo "$tool is $(command -v $tool)"; return 1; }
+  done
+}
+cmake_finds_only_system_libraries() { # nothing from the home folder, where pixi and uv keep their libraries
+  dir=$(mktemp -d)
+  printf 'cmake_minimum_required(VERSION 3.16)\nproject(probe C)\nfind_package(ZLIB)\nfind_package(CURL)\nfind_package(OpenSSL)\n' \
+    >"$dir/CMakeLists.txt"
+  found=$(cmake -S "$dir" -B "$dir/build" 2>&1 | grep -E 'Found (ZLIB|CURL|OpenSSL)')
+  case $found in *"$HOME"*) echo "$found"; return 1 ;; esac
+}
+check "cmake and ninja are uv tools" cmake_is_uvs
 check "a C++ project builds with cmake" compiles_cpp
+check "cmake finds only the system's libraries" cmake_finds_only_system_libraries
 check "the login shell is zsh" login_shell_is_zsh
 # coc: its extensions, its node out of PATH, and its service running
 coc_extensions_installed() {

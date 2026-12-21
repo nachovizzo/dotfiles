@@ -4,6 +4,8 @@
 set -eu
 export PATH="$HOME/.pixi/bin:$HOME/.local/bin:$PATH"
 # black, isort and docformatter: Neoformat's Python formatters, see nvim/ftplugin/python.vim
-for tool in ruff black isort docformatter; do
+# cmake and ninja: Kitware's self-contained builds, newer than apt's. They find only the system's libraries, unlike
+# pixi's cmake. apt's cmake stays in /usr/bin for projects too old for the newest one
+for tool in ruff black isort docformatter cmake ninja; do
   uv tool install --quiet "$tool"
 done

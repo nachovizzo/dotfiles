@@ -16,9 +16,11 @@ file, the README, the tests and CI stay out of it.
 - **One setup, all or nothing.** No profiles. Differences only where the OS or a GUI forces them.
 - **Newest versions**: every tool comes from pixi (conda-forge, no root), which is newer than apt, with two
   exceptions that come from the system's packages (apt):
-  - the build toolchain (compiler, make, cmake, pkg-config): what it builds must match the system's libraries, and
-    ROS 2 is built with it. Not pixi's cmake: when a library is missing from the system, it silently uses the
-    copy in its own environment (curl, OpenSSL...) instead of failing. Tested; pip's cmake does not do this
+  - the build toolchain (compiler, make, pkg-config): what it builds must match the system's libraries, and ROS 2
+    is built with it.
+- **cmake and ninja are uv tools** (Kitware's self-contained builds from PyPI): the newest, without root. Not
+  pixi's cmake: when a library is missing from the system, it silently uses the copy in its own environment
+  (curl, OpenSSL...) instead of failing. Tested; Kitware's does not. apt's cmake stays in `/usr/bin` as a fallback.
   - zsh, because a login shell must be in `/etc/shells`, and a few tools that are the same version everywhere
 - **apt is the only step that needs root**, and only when a package is missing. Without sudo and with packages
   missing, the install fails and says what to ask an admin for.

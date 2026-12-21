@@ -14,9 +14,9 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/nachovizzo/dotfiles/main/i
 
 | From             | What                                                                  |
 | ---------------- | --------------------------------------------------------------------- |
-| apt (system)     | build toolchain (gcc, make, cmake, pkg-config), zsh, curl, unzip, xclip, xsel |
+| apt (system)     | build toolchain (gcc, make, pkg-config), zsh, curl, unzip, xclip, xsel |
 | pixi (no root)   | everything else, newer than apt: Neovim with node, git, tmux, fzf, rg, htop, tree, uv |
-| uv (no root)     | Python, and ruff, black, isort, docformatter                          |
+| uv (no root)     | Python, and ruff, black, isort, docformatter, cmake, ninja            |
 
 Without sudo, the install works only if the system packages are already there. Otherwise it fails and prints the
 `apt-get install` line to ask an admin for.
