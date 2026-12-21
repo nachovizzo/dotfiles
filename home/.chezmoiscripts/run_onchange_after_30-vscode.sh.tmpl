@@ -1,0 +1,14 @@
+{{- /* VS Code is installed by hand, so this is empty, and does not run, until there is one. Not in its remote terminals */ -}}
+{{ if and (lookPath "code") (not (env "VSCODE_IPC_HOOK_CLI")) -}}
+#!/bin/sh
+# Installs Float Explorer from its releases. Settings Sync brings the other extensions, and this one too once it is on
+# the Marketplace: then this file can go
+set -eu
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+curl -fsSL https://github.com/nachovizzo/float-explorer/releases/latest/download/float-explorer.vsix \
+  -o "$tmp/float-explorer.vsix"
+code --install-extension "$tmp/float-explorer.vsix" --force
+# The name it had inside the dotfiles. Both together would show everything twice
+if code --list-extensions | grep -qx local.float-explorer; then code --uninstall-extension local.float-explorer; fi
+{{ end -}}
