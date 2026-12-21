@@ -1,0 +1,6 @@
+#!/bin/sh
+# open_remote [NAME]: opens the page of this repo's remote, origin by default, in the browser
+url=$(git remote get-url "${1:-origin}") || exit
+# git@host:user/repo.git and ssh://git@host:22/user/repo.git become https://host/user/repo
+page=$(echo "$url" | sed -E 's,^ssh://([^@/]*@)?([^:/]+)(:[0-9]+)?/,https://\2/,; s,^([^@/:]+@)?([^:/]+):([^/]),https://\2/\3,; s,\.git$,,')
+if [ "$(uname -s)" = Darwin ]; then open "$page"; else xdg-open "$page" >/dev/null 2>&1; fi || echo "$page"

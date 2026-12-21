@@ -1,99 +1,43 @@
-#!/bin/sh
+#!/usr/bin/env bash
+# Makes a PDF smaller by lowering the resolution of its images, with Ghostscript
+usage() {
+  cat <<'USAGE'
+Usage: shrinkpdf [-r DPI] FILE.pdf [RESULT.pdf]
+Makes a smaller copy of a PDF by lowering the resolution of its images. Text stays sharp.
 
-# http://www.alfredklomp.com/programming/shrinkpdf
-# Licensed under the 3-clause BSD license:
-#
-# Copyright (c) 2014-2019, Alfred Klomp
-# All rights reserved.
-#
-# Redistribution and use in source and binary forms, with or without
-# modification, are permitted provided that the following conditions are met:
-# 1. Redistributions of source code must retain the above copyright notice,
-#    this list of conditions and the following disclaimer.
-# 2. Redistributions in binary form must reproduce the above copyright notice,
-#    this list of conditions and the following disclaimer in the documentation
-#    and/or other materials provided with the distribution.
-# 3. Neither the name of the copyright holder nor the names of its contributors
-#    may be used to endorse or promote products derived from this software
-#    without specific prior written permission.
-#
-# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-# AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-# IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-# ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
-# LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
-# CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
-# SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
-# INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
-# CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-# ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
-# POSSIBILITY OF SUCH DAMAGE.
-
-
-shrink ()
-{
-	gs					\
-	  -q -dNOPAUSE -dBATCH -dSAFER		\
-	  -sDEVICE=pdfwrite			\
-	  -dCompatibilityLevel=1.3		\
-	  -dPDFSETTINGS=/screen			\
-	  -dEmbedAllFonts=true			\
-	  -dSubsetFonts=true			\
-	  -dAutoRotatePages=/None		\
-	  -dColorImageDownsampleType=/Bicubic	\
-	  -dColorImageResolution=$3		\
-	  -dGrayImageDownsampleType=/Bicubic	\
-	  -dGrayImageResolution=$3		\
-	  -dMonoImageDownsampleType=/Subsample	\
-	  -dMonoImageResolution=$3		\
-	  -sOutputFile="$2"			\
-	  "$1"
+  -r DPI      resolution of the images, 72 by default. 150 still looks good in print
+  RESULT.pdf  FILE_small.pdf by default, in the current folder
+USAGE
 }
+wrong() { echo "shrinkpdf: $1 (see shrinkpdf -h)" >&2; exit 2; }
 
-check_smaller ()
-{
-	# If $1 and $2 are regular files, we can compare file sizes to
-	# see if we succeeded in shrinking. If not, we copy $1 over $2:
-	if [ ! -f "$1" -o ! -f "$2" ]; then
-		return 0;
-	fi
-	ISIZE="$(echo $(wc -c "$1") | cut -f1 -d\ )"
-	OSIZE="$(echo $(wc -c "$2") | cut -f1 -d\ )"
-	if [ "$ISIZE" -lt "$OSIZE" ]; then
-		echo "Input smaller than output, doing straight copy" >&2
-		cp "$1" "$2"
-	fi
-}
+dpi=72
+while getopts :hr: option; do
+  case $option in
+    h) usage; exit ;;
+    r) dpi=$OPTARG ;;
+    *) wrong "wrong option -$OPTARG" ;;
+  esac
+done
+shift $((OPTIND - 1))
+[ $# = 1 ] || [ $# = 2 ] || wrong "which PDF?"
+case $dpi in '' | *[!0-9]*) wrong "$dpi is not a resolution" ;; esac
+[ -f "$1" ] || { echo "shrinkpdf: there is no file $1" >&2; exit 1; }
+name=$(basename -- "$1")
+result=${2:-${name%.*}_small.pdf}
 
-usage ()
-{
-	echo "Reduces PDF filesize by lossy recompressing with Ghostscript."
-	echo "Not guaranteed to succeed, but usually works."
-	echo "  Usage: $1 infile [outfile] [resolution_in_dpi]"
-}
+small=$(mktemp)
+trap 'rm -f "$small"' EXIT
+on_demand gs -q -dNOPAUSE -dBATCH -dSAFER -sDEVICE=pdfwrite -dPDFSETTINGS=/screen -dAutoRotatePages=/None \
+  -dColorImageResolution="$dpi" -dGrayImageResolution="$dpi" -dMonoImageResolution="$dpi" \
+  -dColorImageDownsampleThreshold=1.0 -dGrayImageDownsampleThreshold=1.0 -dMonoImageDownsampleThreshold=1.0 \
+  -sOutputFile="$small" -- "$1" || { echo "shrinkpdf: Ghostscript could not read $1" >&2; exit 1; }
 
-IFILE="$1"
-
-# Need an input file:
-if [ -z "$IFILE" ]; then
-	usage "$0"
-	exit 1
-fi
-
-# Output filename defaults to "-" (stdout) unless given:
-if [ ! -z "$2" ]; then
-	OFILE="$2"
+before=$(wc -c <"$1") after=$(wc -c <"$small")
+if [ "$after" -lt "$before" ]; then
+  cat "$small" >"$result" && echo "$result: $((before / 1000)) kB -> $((after / 1000)) kB"
+elif [ "$1" -ef "$result" ]; then
+  echo "$1 does not get any smaller: $((before / 1000)) kB"
 else
-	OFILE="-"
+  cp -- "$1" "$result" && echo "$1 does not get any smaller, so $result is a copy: $((before / 1000)) kB"
 fi
-
-# Output resolution defaults to 72 unless given:
-if [ ! -z "$3" ]; then
-	res="$3"
-else
-	res="72"
-fi
-
-shrink "$IFILE" "$OFILE" "$res" || exit $?
-
-check_smaller "$IFILE" "$OFILE"

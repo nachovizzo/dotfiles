@@ -1,0 +1,4 @@
+#!/bin/sh
+# run_docker_cwd IMAGE [COMMAND...]: a container with this folder in /workspace, as your own user
+[ $# -gt 0 ] || { echo "Usage: run_docker_cwd IMAGE [COMMAND...]" >&2; exit 2; }
+exec docker run --rm -it -u "$(id -u):$(id -g)" -v "$PWD:/workspace" -w /workspace "$@"

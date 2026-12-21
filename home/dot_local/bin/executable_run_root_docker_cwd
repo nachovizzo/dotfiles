@@ -1,0 +1,4 @@
+#!/bin/sh
+# run_root_docker_cwd IMAGE [COMMAND...]: a container with this folder in /workspace, as the image's user, often root
+[ $# -gt 0 ] || { echo "Usage: run_root_docker_cwd IMAGE [COMMAND...]" >&2; exit 2; }
+exec docker run --rm -it -v "$PWD:/workspace" -w /workspace "$@"

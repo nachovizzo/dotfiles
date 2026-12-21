@@ -1,0 +1,264 @@
+#!/usr/bin/env bash
+# Mounts a folder of another machine through SSH, with rclone
+set -u
+usage() {
+  cat <<'USAGE'
+Usage: mount_remote                               asks what to mount, where and how
+       mount_remote HOST:FOLDER [LOCAL] [--rw]    mounts it without questions
+       mount_remote -l                            lists what is mounted
+       mount_remote -u [LOCAL]                    unmounts it
+
+HOST is a name from ~/.ssh/config or user@address. LOCAL is ~/mnt/HOST if you do not give one.
+It is read-only without --rw. With it, what you write reaches HOST some seconds later, and -u waits for that.
+
+For a folder that you use often, set these in ~/.zshrc_local. Then mount_remote alone mounts it, and -g asks:
+  MOUNT_SOURCE=HOST:FOLDER  MOUNT_TARGET=LOCAL  MOUNT_MODE=ro or rw
+USAGE
+}
+wrong() { echo "mount_remote: $1 (see mount_remote -h)" >&2; exit 2; }
+fail() { echo "mount_remote: $1" >&2; exit 1; }
+
+# mounts/ has a folder for each mount, with its description, rclone's log and the socket to talk to it.
+# files/ has one for each remote folder, with what was written there and may still have to be sent
+data=$HOME/.cache/mount_remote
+key() { printf %s "$1" | cksum | tr -d ' '; }
+
+show() { # a path to read, and to paste into a shell
+  local path home='~'
+  path=$(printf %q "$1")
+  echo "${path/#$HOME/$home}"
+}
+full() { # the full path of a local folder, without entering it, which fails when a mount lost its connection
+  local parent
+  parent=$(cd "$(dirname -- "$1")" 2>/dev/null && pwd -P) || parent=$(dirname -- "$1")
+  echo "${parent%/}/$(basename -- "$1")"
+}
+mounted() { mount | grep -qF -e " on $1 type " -e " on $1 ("; }
+mounts() { # what is mounted now: remote folder, local folder and mode, with tabs between them
+  local state remote folder mode
+  for state in "$data"/mounts/*/; do
+    [ -f "$state/mount" ] || continue
+    IFS=$'\t' read -r remote folder mode <"$state/mount"
+    if mounted "$folder"; then printf '%s\t%s\t%s\n' "$remote" "$folder" "$mode"; else rm -rf "$state"; fi
+  done
+}
+list() {
+  mounts | while IFS=$'\t' read -r remote folder mode; do
+    [ "$mode" = rw ] && mode='read and write' || mode=read-only
+    echo "$remote  $(show "$folder")  $mode"
+  done
+}
+
+# In the background nobody can answer ssh's questions
+ssh_options=(-o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3)
+sftp_options=("${ssh_options[@]}")
+
+# Goes to a folder on $host, and lists it with one more sftp command. This shows at once if ssh logs in and if the
+# folder exists. Sets $path to its full path, and $listing. sftp, because like the mount it needs no shell over there
+visit() {
+  local folder=${1//\\/\\\\} answer status
+  answer=$(printf 'cd "%s"\npwd\n%s\n' "${folder//\"/\\\"}" "${2:-}" |
+    sftp -S "$(command -v ssh)" "${sftp_options[@]}" -b - "$host" 2>&1)
+  status=$?
+  if [ $status = 255 ]; then
+    {
+      echo "mount_remote: ssh cannot log in to $host. It says:"
+      grep -v '^Connection closed' <<<"$answer" | sed 's/^/  /'
+      case $answer in
+        *'Host key verification failed'*) echo "Accept the key of that machine, once: ssh $host" ;;
+        *'Permission denied'*)
+          echo "It has to work without asking for anything, because the mount runs in the background"
+          echo "If it asks for your password there, give it your key: ssh-copy-id $host"
+          echo "If your key has a passphrase, unlock it: ssh-add" ;;
+      esac
+    } >&2
+    exit 1
+  elif [ $status != 0 ]; then
+    echo "mount_remote: $1 on $host: ${answer##*: }" >&2
+    return 1
+  fi
+  path=$(sed -n 's/^Remote working directory: //p' <<<"$answer") listing=$answer
+}
+
+start() { # mounts $host:$path in $target
+  local folder other place state created= pid i rclone
+  command -v rclone >/dev/null || fail "rclone is not installed"
+  folder=$(full "$target")
+  if mounted "$folder"; then fail "$(show "$folder") is mounted already. To unmount it: mount_remote -u $(show "$folder")"; fi
+  while IFS=$'\t' read -r other place _; do
+    [ "$other" != "$host:$path" ] || fail "$other is mounted already, in $(show "$place")"
+  done < <(mounts)
+
+  if [ ! -d "$folder" ]; then mkdir -p "$folder" || exit; created=yes; fi
+  folder=$(cd "$folder" && pwd -P) || exit
+  if [ -n "$(find "$folder" -mindepth 1 -maxdepth 1 ! -name .DS_Store -print -quit)" ]; then
+    fail "$(show "$folder") is not empty, and a mount would hide its files. Choose another folder"
+  fi
+
+  # macOS has no FUSE, so there rclone is a small NFS server for this Mac only
+  case $OSTYPE in
+    darwin*)
+      rclone=(rclone nfsmount --volname "$host" -o intr)
+      [ "$mode" = rw ] || rclone+=(-o ro) ;;
+    *) rclone=(rclone mount --devname "$host:$path") ;;
+  esac
+  if [ "$mode" = rw ]; then
+    rclone+=(--vfs-cache-mode writes --vfs-cache-max-age 5m --cache-dir "$data/files/$(key "$host:$path")")
+  else rclone+=(--read-only); fi
+
+  state=$data/mounts/$(key "$folder")
+  rm -rf "$state" && mkdir -p "$state" || exit
+  printf '%s\t%s\t%s\n' "$host:$path" "$folder" "$mode" >"$state/mount"
+  [ -z "$created" ] || : >"$state/created"
+  (
+    trap '' HUP INT # stays when the terminal closes
+    cd "$state" || exit # because the full path of a socket cannot be long
+    exec "${rclone[@]}" ":sftp:$path" "$folder" --config '' --sftp-ssh "ssh ${ssh_options[*]} $host" \
+      --low-level-retries 3 --dir-cache-time 30s --rc --rc-addr unix://rc --rc-no-auth
+  ) </dev/null >"$state/log" 2>&1 &
+  pid=$!
+  for ((i = 0; i < 300; i++)); do
+    if mounted "$folder" || ! kill -0 $pid 2>/dev/null; then break; fi
+    sleep 0.1
+  done
+  if ! mounted "$folder" || ! ls "$folder" >/dev/null; then
+    echo "mount_remote: rclone could not mount $host:$path. It says:" >&2
+    cut -d ' ' -f 3- "$state/log" | tail -n 5 | sed 's/^/  /' >&2
+    kill $pid 2>/dev/null
+    [ -z "$created" ] || rmdir "$folder"
+    exit 1
+  fi
+  echo "$host:$path is mounted in $(show "$folder"), $([ "$mode" = rw ] && echo 'read and write' || echo read-only)"
+  echo "To unmount it: mount_remote -u $(show "$folder")"
+}
+
+queue() { # the files that rclone still has to send, one per line. Fails when rclone does not run any more
+  local answer
+  answer=$(cd "$state" && rclone rc --unix-socket rc vfs/queue 2>/dev/null) || return
+  jq -r ".queue[] | select($1) | .name" <<<"$answer"
+}
+unmount() {
+  local folder state remote= mode= cache left= waiting= reason=
+  if [ -n "$1" ]; then folder=$(full "$1"); else
+    folder=$(mounts | cut -f 2)
+    [ -n "$folder" ] || fail "nothing is mounted"
+    case $folder in *$'\n'*) list; wrong "there are several, which one?" ;; esac
+  fi
+  mounted "$folder" || fail "nothing is mounted in $(show "$folder")"
+  state=$data/mounts/$(key "$folder")
+  [ ! -f "$state/mount" ] || IFS=$'\t' read -r remote _ mode <"$state/mount"
+  cache=$data/files/$(key "$remote")
+
+  if [ "$mode" = rw ]; then
+    # Waits for the files on their way, unless the machine does not answer. What failed once is tried much later, so
+    # that is not worth the wait either
+    while left=$(queue '.uploading or .tries == 0' | grep -c .); [ "$left" != 0 ]; do
+      if [ -z "$waiting" ]; then
+        ssh "${ssh_options[@]}" "${remote%%:*}" true >/dev/null 2>&1
+        [ $? != 255 ] || break
+      fi
+      [ "$waiting" = "$left" ] || echo "Waiting until ${remote%%:*} has everything. Files left: $left"
+      waiting=$left
+      sleep 0.5
+    done
+    left=$(queue true) || left='(unknown, because rclone had stopped)'
+    reason=$(grep -F 'failed to upload' "$state/log" | tail -n 1 | sed 's/.*: //')
+  fi
+
+  case $OSTYPE in darwin*) diskutil quiet unmount "$folder" ;; *) fusermount3 -u "$folder" ;; esac ||
+    fail "$(show "$folder") is in use. Leave it in all terminals, close what you opened from it, and try again"
+  [ ! -f "$state/created" ] || rmdir "$folder"
+  if [ -n "$left" ]; then
+    {
+      echo "mount_remote: $(show "$folder") is unmounted, but these files are not on ${remote%%:*}${reason:+ ($reason)}:"
+      sed 's/^/  /' <<<"$left"
+      echo "They are kept here, and sent the next time you mount $remote with --rw"
+    } >&2
+    exit 1
+  fi
+  rm -rf "$state" "$cache"
+  echo "$(show "$folder") is unmounted"
+}
+
+hosts() { # the names in ~/.ssh/config and in the files it includes, without patterns like *.internal
+  cd ~/.ssh 2>/dev/null && [ -r config ] || return 0
+  # shellcheck disable=SC2046 # the names of included files can be patterns
+  cat config $(awk 'tolower($1) == "include" { $1 = ""; print }' config | sed "s|~|$HOME|g") 2>/dev/null |
+    awk 'tolower($1) == "host" { for (i = 2; i <= NF; i++) if ($i !~ /[*?!]/) print $i }'
+}
+choose() { # prompt, explanation. Prints the line you choose, or what you type when no line matches it
+  local answer status
+  answer=$(fzf --height=~60% --layout=reverse --no-sort --prompt="$1 " --header="$2" --print-query)
+  status=$?
+  [ $status -le 1 ] || return $status
+  tail -n 1 <<<"$answer"
+}
+guide() {
+  local here='(mount this folder)' entry answer again
+  [ -t 0 ] && [ -t 1 ] || wrong "what should it mount?"
+  host=$(hosts | choose "Machine:" "A name from ~/.ssh/config, or type user@address") || exit
+  [ -n "$host" ] || wrong "which machine?"
+  echo "Machine: $host"
+
+  # One connection for all the steps, which makes each of them fast
+  work=$(mktemp -d)
+  trap 'rm -rf "$work"' EXIT
+  sftp_options+=(-o ControlMaster=auto -o "ControlPath=$work/ssh" -o ControlPersist=60)
+  visit . 'ls -ln' || exit
+  while :; do
+    entry=$({ echo "$here"; echo ..; sed -nE 's/^[dl]([^ ]+ +){8}//p' <<<"$listing"; } |
+      choose "Folder:" "$host:$path  Enter opens a folder. Or type a path") || exit
+    case $entry in
+      "$here") break ;;
+      /*) visit "$entry" 'ls -ln' ;;
+      *) visit "$path/$entry" 'ls -ln' ;;
+    esac
+  done
+  echo "Folder: $path"
+
+  target=$HOME/mnt/${host#*@}
+  if mounted "$(full "$target")"; then target=$target-$(basename -- "$path"); fi
+  read -r -e -p "Mount it in [$(show "$target")]: " answer || exit
+  mode=$(printf '%s\n' read-only 'read and write' | choose "Mode:" "What may you do there?") || exit
+  if [ "$mode" = 'read and write' ]; then mode=rw; else mode=ro; fi
+  again="mount_remote $(printf %q "$host:$path")"
+  if [ -n "$answer" ]; then
+    target=${answer/#\~/$HOME}
+    again="$again $(show "$(full "$target")")"
+  fi
+  if [ $mode = rw ]; then again="$again --rw"; fi
+  start
+  echo "To mount it again without questions: $again"
+}
+
+action=mount remote= target= mode=
+while [ $# -gt 0 ]; do
+  case $1 in
+    -h | --help) usage; exit ;;
+    -l) action=list ;;
+    -u) action=unmount ;;
+    -g) action=guide ;;
+    --ro | --rw) mode=${1#--} ;;
+    -*) wrong "unknown option $1" ;;
+    *) if [ -z "$remote" ]; then remote=$1; elif [ -z "$target" ]; then target=$1; else wrong "too many folders"; fi ;;
+  esac
+  shift
+done
+if [ $action = mount ] && [ -z "$remote" ]; then
+  if [ -z "${MOUNT_SOURCE:-}" ]; then action=guide; fi
+  remote=${MOUNT_SOURCE:-} target=${MOUNT_TARGET:-} mode=${mode:-${MOUNT_MODE:-}}
+fi
+case $action in
+  list) list ;;
+  unmount) unmount "$remote" ;;
+  guide) guide ;;
+  mount)
+    case ${mode:=ro} in ro | rw) ;; *) wrong "MOUNT_MODE is ro or rw, not $mode" ;; esac
+    case $remote in [!:-]*:*) ;; *) wrong "$remote is not HOST:FOLDER" ;; esac
+    host=${remote%%:*} path=${remote#*:}
+    path=${path#\~} path=${path:-.}
+    case $remote in *:\~/*) path=.$path ;; esac
+    visit "$path" || exit
+    target=${target:-$HOME/mnt/${host#*@}}
+    start ;;
+esac

@@ -1,8 +1,8 @@
-name: cpp_project
-on_project_start: cmake -Bbuild && cmake --build build
+name: <%= File.basename(Dir.pwd).tr(".:", "_") %>
+root: <%= Dir.pwd %>
 windows:
   - build:
       layout: even-horizontal
       panes:
-        - vim main.cpp
-        - find . -path ./build -prune -o -type f -print | entr -c './build_and_run.sh'
+        - nvim main.cpp
+        - find . -path ./build -prune -o -type f -print | entr -c ./build_and_run.sh

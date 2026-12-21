@@ -1,34 +1,12 @@
-#!/bin/bash
-
-if compgen -G "**/*compile_commands.json" >/dev/null; then
-    # Cleanup
-    rm compile_commands.json 2>/dev/null
-    rm tmp.json 2>/dev/null
-
-    for json_file in **/*compile_commands.json; do
-        echo "Merging $json_file..."
-        sed -e '1s/^/[\'$'\n''/' -e '$s/,$/\'$'\n'']/' "$json_file" | sed 's/[][]//g' >>tmp.json
-        echo , >>tmp.json
-    done
-
-    # Remove last ","
-    sed -i '$d' tmp.json
-
-    # Add the fucking square bracktes
-    sed -i '1 i\[' tmp.json
-    echo ] >>tmp.json
-
-    # Format the json file, if doesn't succeed, then the JSON file is wrong
-    if python3 -m json.tool tmp.json >compile_commands.json; then
-        echo "Success, results ready in ./compile_commands.json"
-    else
-        echo "Merging failed"
-        rm compile_commands.json 2>/dev/null
-    fi
-
-    # Cleanup
-    rm tmp.json 2>/dev/null
-
-else
-    echo "No compile_commands.json files in $(pwd)"
-fi
+#!/usr/bin/env bash
+# Joins the compile_commands.json of every package below this folder, such as in a ROS workspace, into one here, so that
+# clangd understands all of them
+set -euo pipefail
+new=$(mktemp ./compile_commands.XXXXXX)
+trap 'rm -f "$new"' EXIT
+find . -mindepth 2 -name compile_commands.json -type f -print0 | xargs -0 cat | jq --slurp 'add // []' >"$new"
+count=$(jq length "$new")
+[ "$count" -gt 0 ] || { echo "merge_compile_commands: there is none below $PWD" >&2; exit 1; }
+chmod 644 "$new"
+mv -f "$new" compile_commands.json
+echo "compile_commands.json: $count files"

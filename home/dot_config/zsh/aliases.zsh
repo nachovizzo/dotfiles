@@ -38,6 +38,11 @@ alias cb='cmake --build build -j'
 alias python='uv run python'
 alias py='uv run --with ipython ipython'
 
+# Videos: the video command's jobs by their old names
+alias wsp_compress='video whatsapp' mkv_to_wsp='video whatsapp' mkv_to_mp4='video to-mp4'
+alias compress_video='video compress' compress_video_gpu='video compress --gpu' speedup_video='video speedup'
+alias cut_video='video cut' split_video='video split'
+
 # Git, with oh-my-zsh's names
 alias g='git'
 alias lg='lazygit'

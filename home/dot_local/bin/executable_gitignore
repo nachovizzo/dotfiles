@@ -1,0 +1,5 @@
+#!/bin/sh
+# gitignore NAME...: prints a .gitignore for these languages and tools, like: gitignore c++ python >>.gitignore
+[ $# -gt 0 ] || { echo "Usage: gitignore NAME..., like c++ python. gitignore list shows all" >&2; exit 2; }
+names=$(printf '%s,' "$@")
+curl -fsSL "https://www.toptal.com/developers/gitignore/api/${names%,}"

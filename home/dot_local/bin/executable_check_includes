@@ -1,0 +1,3 @@
+#!/bin/sh
+# Lists every #include in the files below this folder, once
+rg --no-filename --no-line-number --only-matching '^\s*#\s*include\s*[<"][^>"]+[>"]' | sort -u

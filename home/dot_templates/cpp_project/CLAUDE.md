@@ -10,11 +10,11 @@ C++20 scratch project for quick experiments, created from `~/.templates/cpp_proj
 
 ```sh
 ./build_and_run.sh           # configure, build, and run ./build/main
-cmake -S . -B build          # configure only; prints "Auto-linked: <package>" for each library
+cmake -B build               # configure only; prints "Auto-linked: <package>" for each library
 clang-format -i main.cpp     # format (Google-based style, 4-space indent, 100 columns)
 ```
 
-`tmuxinator` (via `.tmuxinator.yml`) opens vim next to an `entr` watcher that reruns `build_and_run.sh` when a file changes. Restart the watcher after adding a new file.
+`tmuxinator` (via `.tmuxinator.yml`) opens Neovim next to an `entr` watcher that reruns `build_and_run.sh` when a file changes. Restart the watcher after adding a new file.
 
 ## External libraries
 
@@ -31,5 +31,4 @@ Limits: includes inside `/* */` or an inactive `#if` still count. Boost is linke
 
 ## Build notes
 
-- `CMakeLists.txt` hardcodes `CMAKE_BUILD_TYPE` to `Release`, so passing `-DCMAKE_BUILD_TYPE=Debug` has no effect; edit the file to get a debug build.
-- Compiler warnings are off: the `-Wall -Werror` line is commented out.
+The build type is `RelWithDebInfo` unless `-DCMAKE_BUILD_TYPE=Debug` says otherwise.
