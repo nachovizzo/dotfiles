@@ -1,5 +1,5 @@
-# Can a clean machine still clone and install the dotfiles? Each install runs as a user without sudo, then
-# test/verify.sh checks the result.
+# Can a clean machine still clone and install the dotfiles, and then build and visualize kiss-icp? Each install
+# runs as a user with sudo in a fresh container, then test/verify.sh and test/kiss-icp.sh check the result.
 name: CI
 
 on:
@@ -7,11 +7,11 @@ on:
   pull_request:
   workflow_dispatch:
   schedule:
-    - cron: "0 6 * * 1" # Mondays: catches breakage upstream (pixi, conda-forge, plugins)
+    - cron: "0 6 * * 1" # Mondays: catches breakage upstream (pixi, conda-forge, plugins, kiss-icp)
 
 jobs:
   # This commit, from the checkout
-  minimal:
+  install:
     strategy:
       fail-fast: false
       matrix:
@@ -20,7 +20,13 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v5
-      - run: test/docker.sh "${{ matrix.image }}" minimal
+      - run: test/docker.sh "${{ matrix.image }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kiss-icp-${{ matrix.runner }}-${{ strategy.job-index }}
+          path: test/out/
+          if-no-files-found: ignore
 
   # The documented curl one-liner, which clones this branch from GitHub
   one-liner:
@@ -28,4 +34,4 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
-      - run: DOTFILES_BRANCH="${{ github.ref_name }}" test/docker.sh ubuntu:26.04 minimal
+      - run: DOTFILES_BRANCH="${{ github.ref_name }}" SKIP_KISS_ICP=1 test/docker.sh ubuntu:26.04

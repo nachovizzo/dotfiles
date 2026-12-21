@@ -1,8 +1,7 @@
 #!/bin/sh
 # Checks an installed machine: the tools start, the configs load without errors, and a second apply changes
-# nothing. Usage: test/verify.sh dev|minimal
+# nothing. Usage: test/verify.sh
 set -u
-profile=$1
 export PATH="$HOME/.pixi/bin:$HOME/.local/bin:$PATH"
 failed=0
 check() { # name, command...
@@ -18,7 +17,7 @@ quiet() { # the command must succeed without printing anything
   [ -z "$out" ] || { echo "$out"; return 1; }
 }
 
-for tool in chezmoi zsh tmux nvim git fzf rg uv ruff ipython black isort docformatter; do
+for tool in chezmoi zsh tmux nvim git fzf rg uv ruff ipython black isort docformatter gcc g++ make cmake; do
   check "$tool is installed" command -v "$tool"
 done
 check "nvim starts without errors" quiet nvim --headless +'if v:errmsg != "" | echo v:errmsg | cquit | endif' +qa
@@ -32,6 +31,19 @@ zsh_loaded() {
 }
 login_is_zsh() { printf 'echo "shell=$ZSH_NAME"; exit\n' | in_terminal bash -li | grep -q shell=zsh; }
 lic_keeps_command() { bash -lic 'echo kept' 2>/dev/null | grep -q kept; }
+compiles_cpp() {
+  dir=$(mktemp -d)
+  printf '#include <iostream>\nint main() { std::cout << "built"; }\n' >"$dir/main.cpp"
+  printf 'cmake_minimum_required(VERSION 3.16)\nproject(hello CXX)\nadd_executable(hello main.cpp)\n' >"$dir/CMakeLists.txt"
+  cmake -S "$dir" -B "$dir/build" >/dev/null && cmake --build "$dir/build" >/dev/null && [ "$("$dir/build/hello")" = built ]
+}
+login_shell_is_zsh() {
+  sudo -n true 2>/dev/null || return 0 # without sudo, ~/.profile switches to zsh instead
+  shell=$(getent passwd "$(id -un)" | cut -d: -f7)
+  case $shell in */zsh) ;; *) echo "login shell is $shell"; return 1 ;; esac
+}
+check "a C++ project builds with cmake" compiles_cpp
+check "the login shell is zsh" login_shell_is_zsh
 # coc: its extensions, its node out of PATH, and its service running
 coc_extensions_installed() {
   for ext in $(nvim --headless +'echo join(g:coc_global_extensions)' +qa 2>&1); do

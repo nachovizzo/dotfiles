@@ -1,14 +1,3 @@
-{{- /* The profile is asked once, on the first install. DOTFILES_PROFILE answers it without a terminal (CI). */ -}}
-{{- $profile := env "DOTFILES_PROFILE" -}}
-{{- if not $profile -}}
-{{-   $profile = promptChoiceOnce . "profile" "Profile (dev: full workstation, minimal: shell tools, no root)" (list "dev" "minimal") "dev" -}}
-{{- end -}}
-{{- if not (has $profile (list "dev" "minimal")) -}}
-{{-   fail (printf "unknown profile %q, use dev or minimal" $profile) -}}
-{{- end -}}
 # Keeps a folder given with install.sh --source, such as ~/Developer/dotfiles, for later commands. The repo's root,
 # not home/ (.chezmoiroot)
 sourceDir = {{ .chezmoi.workingTree | quote }}
-
-[data]
-    profile = {{ $profile | quote }}

@@ -1,15 +1,4 @@
 {{- /* Target paths that are not installed. Everything else in home/ is. */ -}}
-{{ if ne .profile "dev" }}
-# Workstation only
-.config/fonts
-.config/gdb
-.config/keyboard
-.config/kitty
-.config/nvim-vscode
-.config/vscode-no-title-bar
-.config/zathura
-.templates
-{{ end }}
 {{ if ne .chezmoi.os "linux" }}
 .config/keyboard
 {{ end }}

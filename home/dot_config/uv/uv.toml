@@ -3,3 +3,4 @@
 # To build on the system Python anyway, name it, e.g. for ROS 2:
 #   uv venv --python /usr/bin/python3 --system-site-packages
 python-preference = "only-managed"
+# The default Python is in .python-version: the newest one that the packages I use have wheels for

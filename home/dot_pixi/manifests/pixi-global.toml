@@ -1,0 +1,23 @@
+# Tools that must be newer than the system's packages, installed without root by pixi from conda-forge into
+# ~/.pixi. Each has its own environment, and only the commands in `exposed` are put in ~/.pixi/bin, so the rest
+# (node, python) never reach PATH. System packages are in .chezmoiscripts/run_onchange_before_10-system-packages.sh
+version = 1
+
+# Neovim and node for coc. Nothing is exposed: ~/.local/bin/nvim runs it without activating the environment, so
+# that node does not reach PATH in :terminal either
+[envs.nvim]
+channels = ["conda-forge"]
+dependencies = { nvim = "*", nodejs = "*" }
+exposed = {}
+
+# Python: uv installs its own Pythons, Python tools and script dependencies, see ~/.config/uv/uv.toml
+[envs.uv]
+channels = ["conda-forge"]
+dependencies = { uv = "*" }
+exposed = { uv = "uv", uvx = "uvx" }
+
+# Newer than Ubuntu's, which has no `fzf --zsh` before 26.04
+[envs.fzf]
+channels = ["conda-forge"]
+dependencies = { fzf = "*" }
+exposed = { fzf = "fzf" }
