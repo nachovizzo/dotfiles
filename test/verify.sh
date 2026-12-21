@@ -2,7 +2,12 @@
 # Checks an installed machine: the tools start, the configs load without errors, and a second apply changes
 # nothing. Usage: test/verify.sh
 set -u
-export PATH="$HOME/.pixi/bin:$HOME/.local/bin:$PATH"
+if [ "$(uname -s)" = Darwin ]; then
+  tools=/opt/homebrew/bin nvim=/opt/homebrew/bin/nvim # where they must come from
+else
+  tools=$HOME/.pixi/bin nvim=$HOME/.local/bin/nvim
+fi
+export PATH="$tools:$HOME/.local/bin:$PATH"
 failed=0
 check() { # name, command...
   name=$1; shift
@@ -54,9 +59,10 @@ login_shell_is_zsh() {
 # reorders PATH in them
 shells_find_our_tools() {
   wrong=$(for flags in -c -lc -lic; do
-    env -u PATH PATH=/usr/bin:/bin:/usr/sbin:/sbin zsh $flags '
-      for tool in git tmux rg htop tree fzf uv; do [[ $(whence -p $tool) = $HOME/.pixi/bin/$tool ]] || echo "wrong: $tool is $(whence -p $tool)"; done
-      for tool in nvim cmake ninja ruff; do [[ $(whence -p $tool) = $HOME/.local/bin/$tool ]] || echo "wrong: $tool is $(whence -p $tool)"; done
+    env PATH=/usr/bin:/bin:/usr/sbin:/sbin tools="$tools" nvim="$nvim" zsh $flags '
+      for tool in git tmux rg htop tree fzf uv; do [[ $(whence -p $tool) = $tools/$tool ]] || echo "wrong: $tool is $(whence -p $tool)"; done
+      [[ $(whence -p nvim) = $nvim ]] || echo "wrong: nvim is $(whence -p nvim)"
+      for tool in cmake ninja ruff; do [[ $(whence -p $tool) = $HOME/.local/bin/$tool ]] || echo "wrong: $tool is $(whence -p $tool)"; done
       [[ $(whence -p python3) != $HOME/* ]] || echo "wrong: python3 is $(whence -p python3)"' 2>/dev/null | sed -n "s/^wrong:/zsh $flags:/p"
   done)
   [ -z "$wrong" ] || { echo "$wrong"; return 1; }

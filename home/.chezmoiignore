@@ -1,4 +1,13 @@
 {{- /* Target paths that are not installed. Everything else in home/ is. */ -}}
 {{ if ne .chezmoi.os "linux" }}
 .config/keyboard
+# Tools come from Homebrew instead
+.pixi
+.local/bin/nvim
+.chezmoiscripts/10-pixi-tools.sh
+{{ end }}
+{{ if ne .chezmoi.os "darwin" }}
+.Brewfile
+.zprofile
+.chezmoiscripts/10-homebrew-tools.sh
 {{ end }}

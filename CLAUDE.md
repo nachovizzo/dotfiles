@@ -14,7 +14,7 @@ file, the README, the tests and CI stay out of it.
 - **chezmoi, not yadm**: templates, scripts that run when their inputs change and externals replace the
   old bootstrap scripts. It is a single binary, so it installs without root.
 - **One setup, all or nothing.** No profiles. Differences only where the OS or a GUI forces them.
-- **Newest versions**: every tool comes from pixi (conda-forge, no root), which is newer than apt, with two
+- **Newest versions**: on Linux, every tool comes from pixi (conda-forge, no root), which is newer than apt, with two
   exceptions that come from the system's packages (apt):
   - the build toolchain (compiler, make, pkg-config): what it builds must match the system's libraries, and ROS 2
     is built with it.
@@ -22,14 +22,15 @@ file, the README, the tests and CI stay out of it.
   pixi's cmake: when a library is missing from the system, it silently uses the copy in its own environment
   (curl, OpenSSL...) instead of failing. Tested; Kitware's does not. apt's cmake stays in `/usr/bin` as a fallback.
   - zsh, because a login shell must be in `/etc/shells`, and a few tools that are the same version everywhere
-- **macOS**: the toolchain is the Xcode Command Line Tools, everything else is the same as on Linux. Homebrew is not
-  used; if it is there, our tools go before it in `PATH`. `.zprofile` restores that order, which macOS changes in
-  login shells.
-- **apt is the only step that needs root**, and only when a package is missing. Without sudo and with packages
+- **macOS: Homebrew instead of pixi.** It is on every Mac of mine anyway, so pixi would only duplicate it. The list is
+  `home/dot_Brewfile`; a new tool goes there and in `pixi-global.toml`. Homebrew's installer also
+  installs the Xcode Command Line Tools, the toolchain. The install never upgrades what is already there.
+  `.zprofile` puts Homebrew first in `PATH` again, because macOS changes the order in login shells.
+- **On Linux, apt is the only step that needs root**, and only when a package is missing. Without sudo and with packages
   missing, the install fails and says what to ask an admin for.
 - **pixi** gives each tool its own environment and exposes only its command, so nothing else (python, node) lands
   in `PATH`.
-- **Neovim** has every plugin and coc extension. It comes from pixi with node, a C
+- **Neovim** has every plugin and coc extension. On Linux it comes from pixi with node, a C
   in its own environment. `~/.local/bin/nvim` runs it without activating that environment, so node does not
   reach `PATH`, not even in `:terminal`. coc gets node's full path in `plugin/coc/config.vim`. No plugins that
   need building.
@@ -59,9 +60,10 @@ file, the README, the tests and CI stay out of it.
 
 - `install.sh`: the entry point. Installs chezmoi into `~/.local/bin`, then runs `chezmoi init --apply`.
 - `home/.chezmoi.toml.tmpl`: chezmoi's config. `home/.chezmoiignore`: files skipped per OS.
-- `home/.chezmoiscripts/run_onchange_before_10-system-packages.sh`: the apt packages, and zsh as login shell.
+- `home/.chezmoiscripts/run_onchange_before_10-system-packages.sh`: the apt packages, and zsh as
+  login shell. On macOS, Homebrew.
 - `home/.chezmoiscripts/`: install steps. `run_onchange_` scripts run again when the hash in their comment changes.
-- `home/dot_pixi/manifests/pixi-global.toml`: the pixi tools.
+- `home/dot_pixi/manifests/pixi-global.toml`: the tools on Linux. `home/dot_Brewfile`: the tools on macOS.
 - `home/.chezmoiscripts/run_onchange_after_30-python-tools.sh`: the Python tools.
 - `test/docker.sh`: the install in a fresh container, then `test/verify.sh`, its checks. CI runs it.
 - `test/macos.sh`: the same on a Mac, in a throwaway home folder. CI runs it too.

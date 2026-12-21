@@ -1,10 +1,16 @@
 # PATH
+# Tools come from Homebrew on macOS and from pixi on Linux
+if [ -x /opt/homebrew/bin/brew ]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
 if [ -n "$HOMEBREW_PREFIX" ]; then
   export PATH=$HOMEBREW_PREFIX/opt/clang-format/bin:$PATH
 fi
 export PATH=$HOME/.cargo/bin:$PATH
 export PATH=$HOME/.local/bin:$PATH
-export PATH=$HOME/.pixi/bin:$PATH
+if [ "$(uname -s)" = "Linux" ]; then
+  export PATH=$HOME/.pixi/bin:$PATH
+fi
 export PATH=$HOME/.local/bin/nacho:$PATH
 export PATH=$HOME/.npm-packages/bin:$PATH
 export PATH=$HOME/go/bin:$PATH

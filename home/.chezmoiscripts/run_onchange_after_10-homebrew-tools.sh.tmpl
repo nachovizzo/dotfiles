@@ -1,0 +1,6 @@
+#!/bin/sh
+# macOS: installs the tools in ~/.Brewfile. Runs again when that file changes:
+# {{ include "dot_Brewfile" | sha256sum }}
+set -eu
+# --no-upgrade: only add what is missing. When to upgrade Homebrew's packages is up to brew upgrade
+/opt/homebrew/bin/brew bundle install --no-upgrade --file="$HOME/.Brewfile"

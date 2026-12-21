@@ -1,0 +1,12 @@
+# macOS: the tools from Homebrew. The Linux list is ~/.pixi/manifests/pixi-global.toml: add new tools to both.
+# cmake and ninja are uv tools, like on Linux
+# Update them with: brew upgrade
+brew "fzf"
+brew "git"
+brew "htop"
+brew "neovim"
+brew "node" # for coc
+brew "ripgrep"
+brew "tmux"
+brew "tree"
+brew "uv"

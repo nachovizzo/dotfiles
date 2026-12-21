@@ -1,10 +1,6 @@
 # Each folder once in PATH, although .zprofile and nested shells add them again
 typeset -U path PATH
 
-# Homebrew before .env, so that our tools go in front of it. Not installed by the dotfiles
-if [ -x /opt/homebrew/bin/brew ]; then
-  eval "$(/opt/homebrew/bin/brew shellenv)"
-fi
 source $HOME/.env
 export ZSH=$HOME/.oh-my-zsh
 export FPATH=$FPATH:$HOME/.zfunc

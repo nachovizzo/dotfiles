@@ -6,10 +6,10 @@ set updatetime=300
 set shortmess+=c
 
 let g:coc_snippet_next = '<tab>'
-" Node comes with Neovim in its pixi environment (~/.pixi/manifests/pixi-global.toml), out of PATH, so that it
+" On macOS, node is Homebrew's, in PATH. On Linux, it comes with Neovim in its pixi environment (~/.pixi/manifests/pixi-global.toml), out of PATH, so that it
 " never clashes with the system's or a project's node
 let s:node = expand('~/.pixi/envs/nvim/bin/node')
-if executable(s:node)
+if !has('mac') && executable(s:node)
   let g:coc_node_path = s:node
 endif
 let g:coc_config_home = '~/.config/nvim/plugin/coc/.'

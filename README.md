@@ -15,12 +15,18 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/nachovizzo/dotfiles/main/i
 
 | From             | What                                                                  |
 | ---------------- | --------------------------------------------------------------------- |
+| **Linux**        |                                                                       |
 | apt (system)     | build toolchain (gcc, make, pkg-config), zsh, curl, unzip, xclip, xsel |
-| Xcode Command Line Tools (macOS) | the same toolchain. zsh, curl and the rest come with macOS |
 | pixi (no root)   | everything else, newer than apt: Neovim with node, git, tmux, fzf, rg, htop, tree, uv |
 | uv (no root)     | Python, and ruff, black, isort, docformatter, cmake, ninja            |
+| **macOS**        |                                                                       |
+| Homebrew         | itself and the Xcode Command Line Tools if missing, and the same tools as pixi (`~/.Brewfile`) |
+| uv               | the same as on Linux                                                  |
 
-Without sudo, the install works only if the system packages are already there. Otherwise it fails and prints the
+The install only adds missing tools. To update them: `brew upgrade` on macOS, `pixi global update` on Linux, and
+`uv tool upgrade --all` on both.
+
+On Linux without sudo, the install works only if the system packages are already there. Otherwise it fails and prints the
 `apt-get install` line to ask an admin for.
 
 ## Python
@@ -42,7 +48,7 @@ else uses a Python from uv, the newest one unless a project asks for another.
 
 ```sh
 test/docker.sh ubuntu:26.04  # Linux, in a fresh container as a user with sudo
-test/macos.sh                # macOS, in a throwaway home folder: the real one is not touched
+test/macos.sh                # macOS, in a throwaway home folder: the real one is not touched. Stops if Homebrew lacks a tool
 ```
 
 Both install this clone as it is on disk, then run `test/verify.sh`.
@@ -51,7 +57,7 @@ Both install this clone as it is on disk, then run `test/verify.sh`.
 
 - [ ] Test both setups in virtual machines with a GUI, macOS and Ubuntu desktop. The terminal side is already tested
       in Docker and CI. To check there:
-  - [ ] a new macOS without the Command Line Tools: the install has code for it that has never run
+  - [ ] a new macOS without Homebrew or the Command Line Tools. CI's Macs already have both
   - [ ] the login shell after logging in from the desktop, and the clipboard (`xcopy`, Neovim)
   - [ ] fonts and icons in the terminal, Neovim and VS Code
   - [ ] VS Code with Settings Sync, `nvim-vscode` and Float Explorer
@@ -63,4 +69,4 @@ Both install this clone as it is on disk, then run `test/verify.sh`.
 - [ ] Shared accounts (robots): the install replaces `.profile`, `.zshrc` and the rest. Decide whether to keep the
       machine's own `.profile`
 - [ ] Switch this Mac from yadm to chezmoi, then retire yadm. Its own `~/.zprofile` adds `~/.docker/bin` to `PATH`:
-      move that to `~/.zshrc_local` first
+      move that to `~/.zshrc_local` first. Remove the old Neovim in `~/.pixi`, Homebrew's replaces it

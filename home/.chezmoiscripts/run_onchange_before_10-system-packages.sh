@@ -1,32 +1,30 @@
 #!/bin/sh
-# System packages. Everything else comes from pixi, which has newer versions. Here only:
+# System packages. On Linux, everything else comes from pixi, which has newer versions. Here only:
 #  - the build toolchain (compiler, make, pkg-config): what it builds must match the system's libraries, and ROS 2
 #    is built with it too. The newest cmake and ninja are uv tools, see run_onchange_after_30-python-tools.sh; apt's
 #    cmake stays in /usr/bin for projects too old for it
 #  - zsh: a login shell must be in /etc/shells, and pixi's is the same version
 #  - curl and unzip, needed before pixi, and xclip and xsel, the same version everywhere
-# On macOS, the toolchain is the Xcode Command Line Tools, and the rest comes with the system.
+# On macOS: Homebrew, whose installer also installs the Xcode Command Line Tools (the toolchain) when missing.
 # The only step that needs root, and only when a package is missing: on a machine that has them all, no sudo is
 # needed. Runs again when this file changes.
 set -eu
 packages="build-essential cmake pkg-config curl unzip zsh xclip xsel"
 
 if [ "$(uname -s)" = Darwin ]; then
-  if xcode-select -p >/dev/null 2>&1; then
-    exit 0
+  if [ ! -x /opt/homebrew/bin/brew ]; then
+    if [ "$(uname -m)" != arm64 ]; then
+      echo "system packages: only Macs with Apple silicon are supported" >&2
+      exit 1
+    fi
+    installer=$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)
+    /bin/bash -c "$installer"
   fi
-  echo "system packages: installing the Xcode Command Line Tools, this takes a while"
-  # xcode-select --install opens a dialog. With this file, softwareupdate offers them in the terminal instead
-  flag=/tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress
-  touch "$flag"
-  trap 'rm -f "$flag"' EXIT
-  label=$(softwareupdate --list 2>/dev/null | sed -n 's/^\* Label: \(Command Line Tools.*\)$/\1/p' | sort -V | tail -1)
-  if [ -z "$label" ]; then
-    echo "system packages: softwareupdate has no Command Line Tools. Run xcode-select --install, then install again" >&2
+  # Homebrew without the Command Line Tools: its installer did not run here, so ask for them
+  if ! xcode-select -p >/dev/null 2>&1; then
+    echo "system packages: the Command Line Tools are missing. Run xcode-select --install, then install again" >&2
     exit 1
   fi
-  sudo softwareupdate --install "$label"
-  xcode-select -p >/dev/null
   exit 0
 fi
 if ! command -v apt-get >/dev/null 2>&1; then

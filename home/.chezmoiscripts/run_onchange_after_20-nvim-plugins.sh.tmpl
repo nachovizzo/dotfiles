@@ -4,8 +4,8 @@
 # {{ include "dot_config/nvim/init.vim" | sha256sum }}
 # {{ include "dot_config/nvim/plugin/coc/config.vim" | sha256sum }}
 set -eu
-# Neovim's environment first, for npm and node
-export PATH="$HOME/.pixi/envs/nvim/bin:$HOME/.pixi/bin:$HOME/.local/bin:$PATH"
+# Neovim, npm and node: from Homebrew on macOS, from Neovim's pixi environment on Linux
+export PATH="/opt/homebrew/bin:$HOME/.pixi/envs/nvim/bin:$HOME/.pixi/bin:$HOME/.local/bin:$PATH"
 
 # --noplugin: the configs in plugin/ need the plugins that this installs. vim-plug exits fine even when a plugin
 # fails, so save its report and look for errors in it

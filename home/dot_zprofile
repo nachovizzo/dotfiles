@@ -1,5 +1,3 @@
 # macOS runs path_helper in /etc/zprofile, after .zshenv, which puts the system's folders first in PATH. This puts
-# ours back in front
-if [ "$SYSTEM_TYPE" = "Darwin" ]; then
-  source $HOME/.env
-fi
+# Homebrew's and ours back in front
+source $HOME/.env
