@@ -24,7 +24,14 @@ check "nvim starts without errors" quiet nvim --headless +'if v:errmsg != "" | e
 check "nvim has its plugins and colors" quiet nvim --headless \
   +'if g:colors_name != "xcodedark" || !exists(":Telescope") || !exists(":Git") | cquit | endif' +qa
 # script gives zsh a terminal, which its line editor needs
-in_terminal() { script -qec "$*" /dev/null; }
+in_terminal() {
+  if [ "$(uname -s)" = Darwin ]; then
+    # Another script command there. It also prints ^D and backspaces when its input ends
+    script -q /dev/null sh -c "$*" </dev/null | tr -d '\b\r' | sed 's/^^D//'
+  else
+    script -qec "$*" /dev/null
+  fi
+}
 zsh_loaded() {
   in_terminal "zsh -ic '[[ \$ZSH_THEME = fwalch* ]] && (( \$+functions[_zsh_autosuggest_start] )) && (( \$+functions[fzf-tab-complete] )) && echo loaded'" |
     grep -q loaded
@@ -38,14 +45,21 @@ compiles_cpp() {
   cmake -S "$dir" -B "$dir/build" >/dev/null && cmake --build "$dir/build" >/dev/null && [ "$("$dir/build/hello")" = built ]
 }
 login_shell_is_zsh() {
+  [ "$(uname -s)" = Linux ] || return 0 # the default on macOS
   sudo -n true 2>/dev/null || return 0 # without sudo, ~/.profile switches to zsh instead
   shell=$(getent passwd "$(id -un)" | cut -d: -f7)
   case $shell in */zsh) ;; *) echo "login shell is $shell"; return 1 ;; esac
 }
-cmake_is_uvs() {
-  for tool in cmake ninja; do
-    [ "$(command -v $tool)" = "$HOME/.local/bin/$tool" ] || { echo "$tool is $(command -v $tool)"; return 1; }
-  done
+# What a shell really finds, with the PATH from the dotfiles and not the one set above. Login shells too: macOS
+# reorders PATH in them
+shells_find_our_tools() {
+  wrong=$(for flags in -c -lc -lic; do
+    env -u PATH PATH=/usr/bin:/bin:/usr/sbin:/sbin zsh $flags '
+      for tool in git tmux rg htop tree fzf uv; do [[ $(whence -p $tool) = $HOME/.pixi/bin/$tool ]] || echo "wrong: $tool is $(whence -p $tool)"; done
+      for tool in nvim cmake ninja ruff; do [[ $(whence -p $tool) = $HOME/.local/bin/$tool ]] || echo "wrong: $tool is $(whence -p $tool)"; done
+      [[ $(whence -p python3) != $HOME/* ]] || echo "wrong: python3 is $(whence -p python3)"' 2>/dev/null | sed -n "s/^wrong:/zsh $flags:/p"
+  done)
+  [ -z "$wrong" ] || { echo "$wrong"; return 1; }
 }
 cmake_finds_only_system_libraries() { # nothing from the home folder, where pixi and uv keep their libraries
   dir=$(mktemp -d)
@@ -54,7 +68,7 @@ cmake_finds_only_system_libraries() { # nothing from the home folder, where pixi
   found=$(cmake -S "$dir" -B "$dir/build" 2>&1 | grep -E 'Found (ZLIB|CURL|OpenSSL)')
   case $found in *"$HOME"*) echo "$found"; return 1 ;; esac
 }
-check "cmake and ninja are uv tools" cmake_is_uvs
+check "shells find our tools first, and the system's python3" shells_find_our_tools
 check "a C++ project builds with cmake" compiles_cpp
 check "cmake finds only the system's libraries" cmake_finds_only_system_libraries
 check "the login shell is zsh" login_shell_is_zsh
@@ -79,7 +93,7 @@ check "coc starts" coc_runs
 check "pixi puts no python or node in PATH" not_from_pixi
 # Python: the system's python3 stays first in PATH, and everything of ours uses a Python from uv
 python3_is_system() {
-  [ -x /usr/bin/python3 ] || return 0
+  [ "$(uname -s)" = Linux ] && [ -x /usr/bin/python3 ] || return 0
   [ "$(command -v python3)" = /usr/bin/python3 ] || { echo "python3 is $(command -v python3)"; return 1; }
 }
 tools_use_uv_python() {
@@ -97,7 +111,6 @@ python_alias_is_newest() { # in an interactive zsh, outside any project
   [ "$version" = True ] || { echo "python in zsh: $version"; return 1; }
 }
 check "python in zsh is uv's newest" python_alias_is_newest
-check "tools come from pixi, newer than apt's" sh -c 'for t in git tmux rg htop tree fzf; do case $(command -v $t) in "$HOME"/.pixi/*) ;; *) echo "$t: $(command -v $t)"; exit 1 ;; esac; done'
 check "Python tools use a Python from uv" tools_use_uv_python
 check "ruff runs" ruff --version
 check "Python scripts resolve" scripts_resolve

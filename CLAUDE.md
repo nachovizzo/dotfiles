@@ -22,6 +22,9 @@ file, the README, the tests and CI stay out of it.
   pixi's cmake: when a library is missing from the system, it silently uses the copy in its own environment
   (curl, OpenSSL...) instead of failing. Tested; Kitware's does not. apt's cmake stays in `/usr/bin` as a fallback.
   - zsh, because a login shell must be in `/etc/shells`, and a few tools that are the same version everywhere
+- **macOS**: the toolchain is the Xcode Command Line Tools, everything else is the same as on Linux. Homebrew is not
+  used; if it is there, our tools go before it in `PATH`. `.zprofile` restores that order, which macOS changes in
+  login shells.
 - **apt is the only step that needs root**, and only when a package is missing. Without sudo and with packages
   missing, the install fails and says what to ask an admin for.
 - **pixi** gives each tool its own environment and exposes only its command, so nothing else (python, node) lands
@@ -61,6 +64,7 @@ file, the README, the tests and CI stay out of it.
 - `home/dot_pixi/manifests/pixi-global.toml`: the pixi tools.
 - `home/.chezmoiscripts/run_onchange_after_30-python-tools.sh`: the Python tools.
 - `test/docker.sh`: the install in a fresh container, then `test/verify.sh`, its checks. CI runs it.
+- `test/macos.sh`: the same on a Mac, in a throwaway home folder. CI runs it too.
 - `.config/yadm/encrypt` and `.local/share/yadm/archive`: the old yadm secrets, not installed. To be moved to
   chezmoi encryption.
 
@@ -68,6 +72,7 @@ file, the README, the tests and CI stay out of it.
 
 - Test every change in a fresh container before committing: `test/docker.sh ubuntu:26.04`. It installs the files
   git would commit, uncommitted changes included. `DOCKER_PLATFORM=linux/amd64` for x86_64.
+  On a Mac, also `test/macos.sh`. They can run at the same time.
 - When a check is missing for something that broke, add it to `test/verify.sh`.
 - Never run `chezmoi apply` against this Mac's home while it still uses yadm.
 - Never commit `pip.conf`, it contains credentials. Stage files by name, not whole directories.

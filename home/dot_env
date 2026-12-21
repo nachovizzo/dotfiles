@@ -1,12 +1,13 @@
 # PATH
+if [ -n "$HOMEBREW_PREFIX" ]; then
+  export PATH=$HOMEBREW_PREFIX/opt/clang-format/bin:$PATH
+fi
 export PATH=$HOME/.cargo/bin:$PATH
 export PATH=$HOME/.local/bin:$PATH
 export PATH=$HOME/.pixi/bin:$PATH
 export PATH=$HOME/.local/bin/nacho:$PATH
 export PATH=$HOME/.npm-packages/bin:$PATH
 export PATH=$HOME/go/bin:$PATH
-export PATH=$HOMEBREW_PREFIX/opt/clang-format/bin:$PATH
-export PATH=$HOMEBREW_PREFIX/opt/bin:$PATH
 
 # Others
 # uv venv includes pip, for projects whose Makefile or docs call it

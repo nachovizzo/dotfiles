@@ -4,17 +4,19 @@ Managed with [chezmoi](https://www.chezmoi.io). Tested on every push, see `.gith
 
 ## Installation
 
-Needs `curl`, and `sudo` only to install missing system packages:
+On Linux with apt (Debian, Ubuntu) and macOS on Apple silicon. Needs `curl`, and `sudo` only to install missing
+system packages:
 
 ```sh
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/nachovizzo/dotfiles/main/install.sh)"
 ```
 
-`--branch NAME` installs another branch. Linux with apt (Debian, Ubuntu) only for now.
+`--branch NAME` installs another branch.
 
 | From             | What                                                                  |
 | ---------------- | --------------------------------------------------------------------- |
 | apt (system)     | build toolchain (gcc, make, pkg-config), zsh, curl, unzip, xclip, xsel |
+| Xcode Command Line Tools (macOS) | the same toolchain. zsh, curl and the rest come with macOS |
 | pixi (no root)   | everything else, newer than apt: Neovim with node, git, tmux, fzf, rg, htop, tree, uv |
 | uv (no root)     | Python, and ruff, black, isort, docformatter, cmake, ninja            |
 
@@ -39,18 +41,26 @@ else uses a Python from uv, the newest one unless a project asks for another.
 ## Test
 
 ```sh
-test/docker.sh ubuntu:26.04
+test/docker.sh ubuntu:26.04  # Linux, in a fresh container as a user with sudo
+test/macos.sh                # macOS, in a throwaway home folder: the real one is not touched
 ```
 
-Installs this clone in a fresh container as a user with sudo, then runs `test/verify.sh`.
+Both install this clone as it is on disk, then run `test/verify.sh`.
 
 ## TODO
 
-- [ ] macOS: Xcode Command Line Tools for the build toolchain, pixi for the rest, and a CI job
+- [ ] Test both setups in virtual machines with a GUI, macOS and Ubuntu desktop. The terminal side is already tested
+      in Docker and CI. To check there:
+  - [ ] a new macOS without the Command Line Tools: the install has code for it that has never run
+  - [ ] the login shell after logging in from the desktop, and the clipboard (`xcopy`, Neovim)
+  - [ ] fonts and icons in the terminal, Neovim and VS Code
+  - [ ] VS Code with Settings Sync, `nvim-vscode` and Float Explorer
+  - [ ] ROS 2 on Ubuntu arm64: build and run a workspace next to uv's Python and cmake
 - [ ] Secrets: move the yadm archive to chezmoi's GPG encryption
 - [ ] Fonts: install SFMono Nerd Font where there is a GUI. `home/dot_config/fonts/install_fonts.sh` is not run yet,
       and its Linux part deletes every `*.tar.gz` and `SF*` in the current directory
 - [ ] Float Explorer: Settings Sync does not bring this local VS Code extension. Install it when `code` exists
 - [ ] Shared accounts (robots): the install replaces `.profile`, `.zshrc` and the rest. Decide whether to keep the
       machine's own `.profile`
-- [ ] Switch this Mac from yadm to chezmoi, then retire yadm
+- [ ] Switch this Mac from yadm to chezmoi, then retire yadm. Its own `~/.zprofile` adds `~/.docker/bin` to `PATH`:
+      move that to `~/.zshrc_local` first
