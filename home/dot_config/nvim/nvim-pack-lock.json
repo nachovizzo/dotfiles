@@ -1,5 +1,9 @@
 {
   "plugins": {
+    "chezmoi.vim": {
+      "rev": "7a498ea65f658993237fb0469001bdf71f68cf94",
+      "src": "https://github.com/alker0/chezmoi.vim"
+    },
     "committia.vim": {
       "rev": "fcebc2d72e17e2c5d044635188fa4debbf103fb3",
       "src": "https://github.com/nachovizzo/committia.vim"
