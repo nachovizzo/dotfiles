@@ -111,5 +111,8 @@ Not part of the install, because it is over 300 MB. To get it: `curl -fsSL https
 - [ ] Check the font, SFMono Nerd Font: that Ghostty, Neovim and VS Code's terminal use it, and that the icons in
       Neovim, eza and the prompt show up instead of empty boxes
 - [ ] Secrets: move the old yadm archive to chezmoi's encryption. `gpg -d .local/share/yadm/archive | tar -t` lists it
+- [ ] Machines without sudo rights: today the first step stops the whole install when an apt package is missing.
+      Maybe install everything that does not need sudo (pixi and uv), and fail at the end with the apt line. zsh,
+      less, xclip, curl and openssh could come from pixi; the C++ toolchain, fuse3 and tmuxinator only from apt
 - [ ] Shared accounts (robots): the install replaces `.profile`, `.zshrc` and the rest. Decide whether to keep the
       machine's own
