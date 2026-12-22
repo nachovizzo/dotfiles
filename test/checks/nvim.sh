@@ -19,7 +19,7 @@ plugins_are_locked() {
     local head = vim.system({ "git", "-C", vim.fn.stdpath("data") .. "/site/pack/core/opt/" .. name, "rev-parse", "HEAD" }):wait().stdout
     assert(vim.trim(head) == plugin.rev, name .. " is at " .. head)
   end
-  assert(vim.g.colors_name == "catppuccin")'
+  assert(vim.g.colors_name == "xcode")'
 }
 has_its_keys() {
   in_nvim "$work/x" 'for _, key in ipairs({ "<C-p>", "<Space>f", "<Space>m", "<Space>b", "<Space>R", "gd", "gr", "gh", "gc", "Q", "H", "L", "Z", "<C-h>" }) do

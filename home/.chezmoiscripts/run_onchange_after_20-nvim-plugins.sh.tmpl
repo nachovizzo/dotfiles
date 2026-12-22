@@ -32,8 +32,11 @@ local function outdated()
   end, vim.tbl_keys(locked))
 end
 
-for name in vim.fs.dir(folder) do
-  if not locked[name] then vim.fs.rm(folder .. name, { recursive = true }) end
+local function source(name)
+  return vim.trim(vim.system({ "git", "-C", folder .. name, "remote", "get-url", "origin" }):wait().stdout)
+end
+for name in vim.fs.dir(folder) do -- also the ones that now come from another repo
+  if not locked[name] or source(name) ~= locked[name].src then vim.fs.rm(folder .. name, { recursive = true }) end
 end
 local plugins = {}
 for name, plugin in pairs(locked) do

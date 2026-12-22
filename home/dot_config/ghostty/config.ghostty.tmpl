@@ -1,8 +1,5 @@
-# Neovim has the same one
-theme = Catppuccin Mocha
-# Bright black and bright white, which are hard to read in the theme: its own overlay1 and text
-palette = 8=#7f849c
-palette = 15=#cdd6f4
+# Light or dark as the system, and Neovim follows. For high contrast, dark:Xcode Dark hc
+theme = light:Xcode Light,dark:Xcode Dark
 font-family = SFMono Nerd Font
 # Points are a third larger on Linux
 font-size = {{ if eq .chezmoi.os "darwin" }}15{{ else }}10{{ end }}
