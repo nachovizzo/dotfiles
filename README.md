@@ -11,7 +11,7 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/nachovizzo/dotfiles/main/i
 ```
 
 It needs `curl`, and `sudo` only when a system package is missing. Without `sudo` it says what to ask an admin for.
-Then log in again.
+Then log in again. A bare container has no `curl`: as root, `apt-get update && apt-get install -y curl` first.
 
 VS Code is the only thing to install by hand. Sign in to Settings Sync, and it is ready.
 
@@ -73,6 +73,9 @@ Python from uv, the newest one unless a project asks for another.
   tests it, opens a pull request, waits for CI, merges it and installs it. By hand, it is one line in
   [tools.toml](home/.chezmoidata/tools.toml).
 - **Change a config**: edit it here, then `chezmoi diff` shows what would change in `~`, and `chezmoi apply` does it.
+- **Changed a file in `~` instead**: the prompt says `dotfiles` while `~` differs from this repo. `chezmoi status`
+  lists the files, `chezmoi diff` shows how they differ, `chezmoi re-add` copies your changes here, and
+  `chezmoi apply` undoes them.
 - **Get the changes of another machine**: `chezmoi update`.
 - **Update the tools**: `brew upgrade` on macOS, `pixi global update` on Linux, and `uv tool upgrade --all` on both.
   Installing again never upgrades anything.

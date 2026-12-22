@@ -1,7 +1,7 @@
-# The prompt: [@host] (venv) repo/folder (branch) ✗
+# The prompt: [@host] (venv) repo/folder (branch) ✗ dotfiles
 "$schema" = "https://starship.rs/config-schema.json"
 add_newline = false
-format = "$hostname$python$directory$git_branch$git_state${custom.dirty}"
+format = "$hostname$python$directory$git_branch$git_state${custom.dirty}${custom.dotfiles}"
 command_timeout = 1000 # milliseconds, for git in very big repos
 
 # Only over SSH and in containers, where it is easy to forget which machine this is
@@ -35,3 +35,10 @@ require_repo = true
 shell = ["sh"]
 symbol = "✗"
 format = "[$symbol](bold yellow) "
+
+# When the home differs from the dotfiles. .zshrc asks chezmoi in the background
+[custom.dotfiles]
+description = "A file in the home differs from the dotfiles: chezmoi status says which"
+when = 'test -s "$HOME/.cache/dotfiles-status"'
+shell = ["sh"]
+format = "[dotfiles](bold yellow) "
