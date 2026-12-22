@@ -5,6 +5,7 @@
 .pixi
 {{ else }}
 .Brewfile
+Library
 .lldbinit
 .zprofile
 {{ end }}

@@ -11,7 +11,7 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/nachovizzo/dotfiles/main/i
 ```
 
 It needs `curl`, and `sudo` only when a system package is missing. Without `sudo` it says what to ask an admin for.
-Then log in again.
+Then log in again. A bare container has no `curl`: as root, `apt-get update && apt-get install -y curl` first.
 
 VS Code is the only thing to install by hand. Sign in to Settings Sync, and it is ready.
 
@@ -73,6 +73,9 @@ Python from uv, the newest one unless a project asks for another.
   tests it, opens a pull request, waits for CI, merges it and installs it. By hand, it is one line in
   [tools.toml](home/.chezmoidata/tools.toml).
 - **Change a config**: edit it here, then `chezmoi diff` shows what would change in `~`, and `chezmoi apply` does it.
+- **Changed a file in `~` instead**: the prompt says `dotfiles` while `~` differs from this repo. `chezmoi status`
+  lists the files, `chezmoi diff` shows how they differ, `chezmoi re-add` copies your changes here, and
+  `chezmoi apply` undoes them.
 - **Get the changes of another machine**: `chezmoi update`.
 - **Update the tools**: `brew upgrade` on macOS, `pixi global update` on Linux, and `uv tool upgrade --all` on both.
   Installing again never upgrades anything.
@@ -100,7 +103,13 @@ Not part of the install, because it is over 300 MB. To get it: `curl -fsSL https
   - [ ] VS Code after Settings Sync
   - [ ] ROS 2 on Ubuntu arm64: build and run a workspace next to uv's Python and cmake
 - [ ] Float Explorer on the VS Code Marketplace. Then Settings Sync brings it, and
-      `home/.chezmoiscripts/run_onchange_after_30-vscode.sh.tmpl` can go
+      `home/.chezmoiscripts/run_onchange_after_30-vscode.sh.tmpl` can go:
+  - [ ] create the publisher `nachovizzo` at <https://marketplace.visualstudio.com/manage>
+  - [ ] in it, add Trusted Publishing for the repo `nachovizzo/float-explorer` and the workflow `release.yml`
+  - [ ] set the repo variable `MARKETPLACE=true` (`gh variable set MARKETPLACE -b true -R nachovizzo/float-explorer`)
+        and tag a release
+- [ ] Check the font, SFMono Nerd Font: that Ghostty, Neovim and VS Code's terminal use it, and that the icons in
+      Neovim, eza and the prompt show up instead of empty boxes
 - [ ] Secrets: move the old yadm archive to chezmoi's encryption. `gpg -d .local/share/yadm/archive | tar -t` lists it
 - [ ] Shared accounts (robots): the install replaces `.profile`, `.zshrc` and the rest. Decide whether to keep the
       machine's own

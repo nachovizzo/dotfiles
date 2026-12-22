@@ -40,8 +40,9 @@ for package in $packages; do
   dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q 'ok installed' || missing="$missing $package"
 done
 if [ -n "$missing" ]; then
-  if [ -n "$sudo" ] && ! command -v sudo >/dev/null 2>&1; then
-    echo "system packages: missing$missing, and there is no sudo to install them. Ask an admin to run:" >&2
+  # sudo -v asks for the password if it needs one, and fails when this user may not use sudo
+  if [ -n "$sudo" ] && ! { command -v sudo >/dev/null 2>&1 && sudo -v; }; then
+    echo "system packages: missing$missing, and this user cannot install them. Ask an admin to run:" >&2
     echo "  sudo apt-get install$missing" >&2
     exit 1
   fi

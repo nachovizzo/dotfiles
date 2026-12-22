@@ -44,6 +44,16 @@ export FZF_ALT_C_COMMAND='fd --type directory --hidden --exclude .git'
 source <(zoxide init zsh)
 [[ -f /.dockerenv ]] && export DOCKER_ENV=1 # the prompt shows the container's name
 source <(starship init zsh --print-full-init)
+
+# Like yadm did, the prompt says "dotfiles" when the home differs from them: chezmoi status and chezmoi diff say how.
+# chezmoi takes 0.2 s, so it runs in the background after each command, and the next prompt shows what it found
+_dotfiles_status() {
+  [[ -n $_dotfiles_pid ]] && kill -0 $_dotfiles_pid 2>/dev/null && return # the last one is still running
+  { chezmoi status >|~/.cache/dotfiles-status.$$ 2>/dev/null; mv -f ~/.cache/dotfiles-status.$$ ~/.cache/dotfiles-status } &!
+  _dotfiles_pid=$!
+}
+precmd_functions+=(_dotfiles_status)
+
 export GPG_TTY=$TTY
 export BAT_THEME='Monokai Extended' # without one, bat and delta ask the terminal for its colors every time
 export MANPAGER='bat --plain --language=man'
