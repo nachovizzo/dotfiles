@@ -1,5 +1,12 @@
-# Downloaded by chezmoi on apply. The zsh plugins again once a week
-{{ range list "Aloxaf/fzf-tab" "zsh-users/zsh-autosuggestions" "zsh-users/zsh-syntax-highlighting" }}
+# Downloaded by chezmoi on apply, without git, which a new Mac does not have yet. oh-my-zsh and its plugins again once
+# a week
+[".oh-my-zsh"]
+    type = "archive"
+    url = "https://github.com/ohmyzsh/ohmyzsh/archive/master.tar.gz"
+    exact = true
+    stripComponents = 1
+    refreshPeriod = "168h"
+{{ range list "Aloxaf/fzf-tab" "zsh-users/zsh-autosuggestions" }}
 [".config/zsh/plugins/{{ base . }}"]
     type = "archive"
     url = "https://github.com/{{ . }}/archive/master.tar.gz"

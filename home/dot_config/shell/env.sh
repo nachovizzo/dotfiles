@@ -13,6 +13,10 @@ export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 
 export EDITOR=nvim
 export LESS="-R --mouse"
+# Without one, bat and delta ask the terminal for its colors every time
+export BAT_THEME='Monokai Extended'
+# The prompt shows the machine's name in containers, as over SSH
+[ -f /.dockerenv ] && export DOCKER_ENV=1
 export DATASETS=$HOME/data/
 # uv venv includes pip, for projects whose Makefile or docs call it
 export UV_VENV_SEED=1

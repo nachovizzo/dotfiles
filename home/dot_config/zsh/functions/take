@@ -1,8 +1,0 @@
-# take folder: creates it and goes there
-# take address.git [folder]: clones the repo and goes there
-case $1 in
-  *.git | git@* | ssh://*)
-    local folder=${2:-${${1##*[/:]}%.git}}
-    git clone -- "$1" "$folder" && cd -- "$folder" ;;
-  *) mkdir -p -- "$1" && cd -- "$1" ;;
-esac

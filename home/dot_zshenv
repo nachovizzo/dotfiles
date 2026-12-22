@@ -12,5 +12,9 @@ fi
 for secret in ~/.secrets/*.sh(N); do source $secret; done
 unset secret
 
-# Ubuntu's /etc/zsh/zshrc would load the completions a first time, ~/.zshrc does it
+# oh-my-zsh, downloaded by chezmoi. Its cache outside, so chezmoi finds the download as it left it
+export ZSH=~/.oh-my-zsh ZSH_CUSTOM=~/.config/zsh ZSH_CACHE_DIR=~/.cache/oh-my-zsh
+fpath=(~/.pixi/completions/zsh(N) /opt/homebrew/share/zsh/site-functions(N) $fpath)
+
+# Ubuntu's /etc/zsh/zshrc would load the completions a first time, oh-my-zsh does it
 skip_global_compinit=1

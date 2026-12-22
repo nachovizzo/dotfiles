@@ -1,7 +1,0 @@
-# ls [flags] [path...]: eza. Flags that mean something else there, such as -t in ls -ltr, get the real ls
-if [[ "${(M)@:#-[^-]*}" = *[tSLcuUsXv]* ]]; then
-  command ls -hF --color=auto "$@"
-else
-  (( ${@[(I)[^-]*]} )) || set -- "$@" . # without a path, eza lists what comes from a pipe
-  eza --icons=auto --group-directories-first "$@"
-fi

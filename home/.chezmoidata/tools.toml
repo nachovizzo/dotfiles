@@ -21,13 +21,11 @@ ouch = {}
 rclone = {}
 rg = { package = "ripgrep" }
 rsync = {}
-starship = {}
 tldr = { package = "tealdeer" }
 tmux = {}
 tmuxinator = { linux = "apt" } # not in conda-forge
 tokei = {}
 wget = {}
-zoxide = {}
 # Git
 delta = { package = "git-delta" }
 gh = {}

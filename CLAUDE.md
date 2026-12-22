@@ -31,16 +31,17 @@ file, the README, the tests and CI stay out of it.
 - **Python: the system's for the system, uv for everything of mine.** Nothing of ours may shadow `python3` on Linux.
   Everything else gets a Python that uv downloads (`only-managed` in `~/.config/uv/uv.toml`). In zsh, `python` is
   `uv run python`. Python commands are uv tools. Never `pip install` outside a venv.
-- **zsh without a framework.** `~/.config/shell/env.sh` is the environment of every shell, `.zshrc` only sets up the
-  interactive ones, and `.zprofile` puts Homebrew first again, because macOS changes the order in login shells. An alias
-  goes in `aliases.zsh`. What changes the current shell is a function, in its own file in `~/.config/zsh/functions`.
+- **zsh with oh-my-zsh, and a short `.zshrc`.** `~/.config/shell/env.sh` is the environment of every shell, `.zshrc`
+  only lists the theme and the plugins, and `.zprofile` puts Homebrew first again, because macOS changes the order in
+  login shells. An alias goes in `~/.aliases.zsh`, a function that changes the current shell in `~/.functions.zsh`, and
+  the themes and extra plugins in `~/.config/zsh` (`$ZSH_CUSTOM`).
   Everything else is a script in `~/.local/bin`, which must work from any shell and on both systems.
 - **Neovim uses what it has built in** (0.12 or newer): language servers, completion and the plugin manager. No node and
   no plugins that need building. The plugins are at the revisions in `nvim-pack-lock.json`, and the install step checks
   that they really are.
 - **Big programs that few scripts need** (ffmpeg, ImageMagick, Ghostscript) are not in the list. The scripts call them
   through `on_demand`.
-- **Downloads** that are not tools (zsh plugins, the gdb dashboard, the font) are in `home/.chezmoiexternal.toml`.
+- **Downloads** that are not tools (oh-my-zsh and its plugins, the gdb dashboard, the font) are in `home/.chezmoiexternal.toml`.
 - **Templates only where systems differ.** To skip a whole file on one system, use `home/.chezmoiignore`.
 
 ## VS Code

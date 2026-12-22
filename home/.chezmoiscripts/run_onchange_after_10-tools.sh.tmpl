@@ -25,4 +25,4 @@ printf '%s\n' {{ range $name, $tool := .tools }}
 tldr --update --quiet
 
 # The next zsh looks for completions again
-rm -f "$HOME/.cache/zsh/compdump"
+rm -f "$HOME"/.zcompdump*

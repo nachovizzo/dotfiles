@@ -23,8 +23,8 @@ VS Code is the only thing to install by hand. Sign in to Settings Sync, and it i
 | `cat`                                | [bat](https://github.com/sharkdp/bat), plain text when piped                                          |
 | `ag`                                 | [ripgrep](https://github.com/BurntSushi/ripgrep), with the old flags                           |
 | `git diff`, `git show`, `git log -p` | [delta](https://dandavison.github.io/delta/)                                                          |
-| `z dotfiles`                         | [zoxide](https://github.com/ajeetdsouza/zoxide): jumps to a folder you have been in                   |
-| `x archive.tar.gz`                   | [ouch](https://github.com/ouch-org/ouch): extracts anything                                           |
+| `z dotfiles`                         | oh-my-zsh's z: jumps to a folder you have been in                                                     |
+| `x archive.tar.gz`                   | oh-my-zsh's extract: extracts anything                                                                |
 | `htop`                               | [btop](https://github.com/aristocratos/btop)                                                          |
 | `tldr tar`                           | [tealdeer](https://tealdeer-rs.github.io/tealdeer/): examples instead of a manual                     |
 | `python`, `pipx`                     | [uv](https://docs.astral.sh/uv/)                                                                      |

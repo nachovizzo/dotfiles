@@ -1,7 +1,6 @@
 # What the version from before December 2026 installed and this one does not. Can go once every machine has updated
 .agignore
 .aliases.sh
-.aliases.zsh
 .bash_aliases
 .config/coc
 .config/fonts
@@ -23,9 +22,12 @@
 .config/tmux/tmux.conf.local
 .config/vscode-no-title-bar
 .config/zathura
+.config/starship.toml
+.config/zsh/aliases.zsh
 .config/zsh/custom
+.config/zsh/functions
+.config/zsh/plugins/zsh-syntax-highlighting
 .env
-.functions.zsh
 .local/bin/better-branch.sh
 .local/bin/diff-so-fancy
 .local/bin/light_meld
@@ -36,4 +38,3 @@
 .local/bin/video_utils
 .local/bin/visualize_ply
 .local/lib/diff-so-fancy
-.oh-my-zsh
