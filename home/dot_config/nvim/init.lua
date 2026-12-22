@@ -18,6 +18,12 @@ vim.o.swapfile = false
 vim.o.writebackup = false
 vim.o.undofile = true
 
+-- In a chezmoi source, dot_zshrc is .zshrc
+vim.filetype.add({
+  filename = { [".aliases"] = "sh" },
+  pattern = { [".*/dot_([^/]*)"] = function(_, _, name) return vim.filetype.match({ filename = "." .. name }) end },
+})
+
 require("options")
 require("keys")
 require("plugins")

@@ -1,6 +1,7 @@
 # What the version from before December 2026 installed and this one does not. Can go once every machine has updated
 .agignore
 .aliases.sh
+.aliases.zsh
 .bash_aliases
 .config/coc
 .config/fonts
@@ -16,6 +17,7 @@
 .config/nvim/init.vim
 .config/nvim/plugged
 .config/nvim/plugin
+.config/shell
 .config/tmux/LICENSE.MIT
 .config/tmux/LICENSE.WTFPLv2
 .config/tmux/README.md
@@ -28,6 +30,7 @@
 .config/zsh/functions
 .config/zsh/plugins/zsh-syntax-highlighting
 .env
+.functions.zsh
 .local/bin/better-branch.sh
 .local/bin/diff-so-fancy
 .local/bin/light_meld
@@ -38,3 +41,5 @@
 .local/bin/video_utils
 .local/bin/visualize_ply
 .local/lib/diff-so-fancy
+.zprofile
+.zshrc

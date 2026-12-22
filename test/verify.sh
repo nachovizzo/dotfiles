@@ -3,7 +3,7 @@
 # repo and that installing again changes nothing.
 # Usage: test/verify.sh [name...], for example test/verify.sh tools nvim, to run only those checks
 set -u
-. "$HOME/.config/shell/env.sh"
+. "$HOME/.profile"
 cd "$(dirname "$0")/checks"
 [ $# -gt 0 ] || set -- $(ls | grep -vE '^(lib|repo).sh$' | sed 's/\.sh$//') repo
 out=$(mktemp -d)

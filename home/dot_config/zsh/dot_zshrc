@@ -5,6 +5,7 @@ HYPHEN_INSENSITIVE="true"
 ZSH_TMUX_AUTOCONNECT="false"
 ZSH_TMUX_AUTOQUIT="true"
 ZSH_TMUX_AUTOSTART="false"
+ZSH_COMPDUMP=~/.zcompdump # not in this folder, next to its files
 
 plugins=(
     colored-man-pages
@@ -14,14 +15,10 @@ plugins=(
     fzf-tab
     git
     tmux
-    virtualenv
     z
     zsh-autosuggestions
 )
 
 source $ZSH/oh-my-zsh.sh
-source $HOME/.aliases.zsh
-source $HOME/.functions.zsh
+source $HOME/.aliases
 source $HOME/.zshrc_local 2>/dev/null || true
-source $HOME/.nvm/nvm.sh 2>/dev/null || true
-

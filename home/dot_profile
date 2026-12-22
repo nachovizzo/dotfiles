@@ -1,5 +1,35 @@
-# Login shells that are not zsh, and on Linux the desktop's session
-. "$HOME/.config/shell/env.sh"
+# The environment of every shell. Plain sh, fast and silent: zsh reads it from ~/.config/zsh/.zshenv, scripts included
+
+if [ -d /opt/homebrew ]; then
+  # What brew shellenv sets, without starting brew in every shell
+  export HOMEBREW_PREFIX=/opt/homebrew HOMEBREW_CELLAR=/opt/homebrew/Cellar HOMEBREW_REPOSITORY=/opt/homebrew
+  PATH=/opt/homebrew/bin:/opt/homebrew/sbin:$PATH
+  export LC_ALL=en_US.UTF-8
+else
+  PATH=$HOME/.pixi/bin:$PATH
+  export LC_ALL=C.UTF-8
+fi
+
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+export EDITOR=nvim
+export LESS="-R --mouse"
+export BAT_THEME='Monokai Extended'
+export DATASETS=$HOME/data/
+export UV_VENV_SEED=1
+export CPM_SOURCE_CACHE=$HOME/.cache/CPM
+
+# oh-my-zsh, downloaded by chezmoi. Its cache outside, so chezmoi finds the download as it left it
+export ZSH=$HOME/.oh-my-zsh ZSH_CUSTOM=$HOME/.config/zsh ZSH_CACHE_DIR=$HOME/.cache/oh-my-zsh
+
+# The prompt shows the machine's name in containers, as over SSH
+[ -f /.dockerenv ] && export DOCKER_ENV=1
+
+# Ubuntu's /etc/zsh/zshrc would load the completions a first time, oh-my-zsh does it
+skip_global_compinit=1
+
+# Passwords and keys
+for secret in "$HOME"/.secrets/*.sh; do [ -f "$secret" ] && . "$secret"; done
+unset secret
 
 # Interactive logins go to zsh where it could not be made the login shell. Not bash -lic 'command', which would lose
 # its command
@@ -12,5 +42,8 @@ case $- in
   ;;
 esac
 
-# Still bash: its own settings
-if [ -n "${BASH_VERSION:-}" ] && [ -f "$HOME/.bashrc" ]; then . "$HOME/.bashrc"; fi
+# Still bash: its own settings, and the aliases zsh has too
+if [ -n "${BASH_VERSION:-}" ]; then
+  [ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"
+  . "$HOME/.aliases"
+fi

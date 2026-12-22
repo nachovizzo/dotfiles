@@ -7,5 +7,5 @@
 .Brewfile
 Library
 .lldbinit
-.zprofile
+.config/zsh/.zprofile
 {{ end }}

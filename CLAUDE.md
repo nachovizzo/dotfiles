@@ -31,10 +31,11 @@ file, the README, the tests and CI stay out of it.
 - **Python: the system's for the system, uv for everything of mine.** Nothing of ours may shadow `python3` on Linux.
   Everything else gets a Python that uv downloads (`only-managed` in `~/.config/uv/uv.toml`). In zsh, `python` is
   `uv run python`. Python commands are uv tools. Never `pip install` outside a venv.
-- **zsh with oh-my-zsh, and a short `.zshrc`.** `~/.config/shell/env.sh` is the environment of every shell, `.zshrc`
-  only lists the theme and the plugins, and `.zprofile` puts Homebrew first again, because macOS changes the order in
-  login shells. An alias goes in `~/.aliases.zsh`, a function that changes the current shell in `~/.functions.zsh`, and
-  the themes and extra plugins in `~/.config/zsh` (`$ZSH_CUSTOM`).
+- **zsh with oh-my-zsh, all of it in `~/.config/zsh`** (`ZDOTDIR` and `$ZSH_CUSTOM`). `~/.zshenv` only points there.
+  `~/.profile` is the environment of every shell (plain sh), and `~/.aliases` the aliases, which bash reads too. In
+  `~/.config/zsh`: `.zshenv` reads `~/.profile` and adds what only zsh needs, `.zprofile` reads it again on macOS, whose
+  `/etc/zprofile` puts the system's folders first in `PATH`, `.zshrc` sets up oh-my-zsh, which loads the `*.zsh` files
+  there (the functions that change the current shell), the themes and the extra plugins.
   Everything else is a script in `~/.local/bin`, which must work from any shell and on both systems.
 - **Neovim uses what it has built in** (0.12 or newer): language servers, completion and the plugin manager. No node and
   no plugins that need building. The plugins are at the revisions in `nvim-pack-lock.json`, and the install step checks

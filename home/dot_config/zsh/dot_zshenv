@@ -1,6 +1,6 @@
-# Every zsh reads this, scripts included: keep it fast and silent
+# Every zsh, scripts included: the environment of every shell from ~/.profile, then what only zsh needs
 typeset -U path PATH # each folder once, although nested shells add them again
-source ~/.config/shell/env.sh
+emulate sh -c '. ~/.profile'
 
 # pixi starts a tool in that tool's own environment, and a shell inside it (tmux, lazygit) would stay there
 if [[ $CONDA_PREFIX = ~/.pixi/envs/* ]]; then
@@ -8,13 +8,5 @@ if [[ $CONDA_PREFIX = ~/.pixi/envs/* ]]; then
   path=(${path:#$HOME/.pixi/envs/*})
 fi
 
-# Passwords and keys
-for secret in ~/.secrets/*.sh(N); do source $secret; done
-unset secret
-
-# oh-my-zsh, downloaded by chezmoi. Its cache outside, so chezmoi finds the download as it left it
-export ZSH=~/.oh-my-zsh ZSH_CUSTOM=~/.config/zsh ZSH_CACHE_DIR=~/.cache/oh-my-zsh
+# Completions of the tools from pixi and Homebrew
 fpath=(~/.pixi/completions/zsh(N) /opt/homebrew/share/zsh/site-functions(N) $fpath)
-
-# Ubuntu's /etc/zsh/zshrc would load the completions a first time, oh-my-zsh does it
-skip_global_compinit=1

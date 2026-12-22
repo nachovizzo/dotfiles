@@ -1,0 +1,3 @@
+# zsh's files are in ~/.config/zsh. Only this one has to be here, to say so
+export ZDOTDIR=~/.config/zsh
+source $ZDOTDIR/.zshenv
