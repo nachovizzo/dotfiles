@@ -1,0 +1,3 @@
+#!/bin/sh
+# Lists the C++ files below this folder, without the ones that git ignores, build and 3rdparty
+exec fd --type file -e cpp -e cxx -e cc -e hpp -e hxx -e h --exclude build --exclude 3rdparty

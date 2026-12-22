@@ -1,0 +1,4 @@
+#!/bin/sh
+# zip_folder FOLDER: makes FOLDER.zip
+[ -d "${1:-}" ] || { echo "Usage: zip_folder FOLDER" >&2; exit 2; }
+exec ouch compress "${1%/}" "${1%/}.zip"

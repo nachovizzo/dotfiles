@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# png_to_pdf IMAGE: makes a PDF with the same name, in the current folder. Takes any kind of image
+[ $# = 1 ] || { echo "Usage: png_to_pdf IMAGE" >&2; exit 2; }
+name=$(basename -- "$1")
+on_demand magick "$1" "${name%.*}.pdf"

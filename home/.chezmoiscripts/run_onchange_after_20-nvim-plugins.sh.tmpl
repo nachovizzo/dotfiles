@@ -1,30 +1,45 @@
 #!/bin/sh
-# Installs the plugins in init.vim and the coc extensions in plugin/coc/config.vim, and removes plugins no longer
-# listed. Runs again when either list changes:
-# {{ include "dot_config/nvim/init.vim" | sha256sum }}
-# {{ include "dot_config/nvim/plugin/coc/config.vim" | sha256sum }}
+# Installs Neovim's plugins at the revisions in its lockfile, and removes the others. Runs again when it changes:
+# {{ include "dot_config/nvim/nvim-pack-lock.json" | sha256sum }}
 set -eu
-# Neovim, npm and node: from Homebrew on macOS, from Neovim's pixi environment on Linux
-export PATH="/opt/homebrew/bin:$HOME/.pixi/envs/nvim/bin:$HOME/.pixi/bin:$HOME/.local/bin:$PATH"
+export PATH="/opt/homebrew/bin:$HOME/.pixi/bin:$HOME/.local/bin:$PATH"
 
-# --noplugin: the configs in plugin/ need the plugins that this installs. vim-plug exits fine even when a plugin
-# fails, so save its report and look for errors in it
-report=$(mktemp)
-trap 'rm -f "$report"' EXIT
-nvim --headless --noplugin +'PlugClean!' +'PlugInstall --sync' +"write! $report" +qall
-if grep -qE '^x |[Ff]ailed|[Ee]rror|Press .R. to retry' "$report"; then
-  cat "$report" >&2
-  echo "Neovim plugins: install failed, see above" >&2
-  exit 1
-fi
+# Neovim drops a plugin from the lockfile when its download fails, so this puts the file back
+lock="$HOME/.config/nvim/nvim-pack-lock.json"
+saved=$(mktemp)
+cp "$lock" "$saved"
+trap 'cp "$saved" "$lock"; rm "$saved"' EXIT
 
-# coc does not install its extensions without a UI (https://github.com/neoclide/coc.nvim/issues/118)
-extensions=$(nvim --headless --noplugin +'source ~/.config/nvim/plugin/coc/config.vim' \
-  +'echo join(g:coc_global_extensions)' +qall 2>&1)
-dir="$HOME/.config/coc/extensions"
-mkdir -p "$dir"
-[ -f "$dir/package.json" ] || echo '{"dependencies":{}}' >"$dir/package.json"
-cd "$dir"
-# shellcheck disable=SC2086 # one argument per extension
-npm install $extensions --install-strategy=shallow --ignore-scripts --no-bin-links --no-package-lock --omit=dev \
-  --no-audit --no-fund --no-update-notifier --loglevel=error
+nvim -l - <<'LUA'
+local function fail(message)
+  io.stderr:write(message .. "\n")
+  os.exit(1)
+end
+if not vim.pack then
+  fail("Neovim " .. tostring(vim.version()) .. " is too old for its plugins, which need 0.12. Update it with "
+    .. "{{ if eq .chezmoi.os "darwin" }}brew upgrade neovim{{ else }}pixi global update nvim{{ end }} and run chezmoi apply again")
+end
+vim.o.messagesopt = "hit-enter,history:0" -- no progress messages
+
+local folder = vim.fn.stdpath("data") .. "/site/pack/core/opt/"
+local lockfile = table.concat(vim.fn.readfile(vim.fn.stdpath("config") .. "/nvim-pack-lock.json"))
+local locked = vim.json.decode(lockfile).plugins
+
+local function outdated()
+  return vim.tbl_filter(function(name)
+    local head = vim.system({ "git", "-C", folder .. name, "rev-parse", "HEAD" }):wait().stdout
+    return vim.trim(head) ~= locked[name].rev
+  end, vim.tbl_keys(locked))
+end
+
+for name in vim.fs.dir(folder) do
+  if not locked[name] then vim.fs.rm(folder .. name, { recursive = true }) end
+end
+local plugins = {}
+for name, plugin in pairs(locked) do
+  table.insert(plugins, { name = name, src = plugin.src })
+end
+vim.pack.add(plugins, { confirm = false, load = function() end }) -- downloads what is missing
+if #outdated() > 0 then vim.pack.update(outdated(), { target = "lockfile", force = true }) end
+if #outdated() > 0 then fail("Not at the revision in the lockfile: " .. table.concat(outdated(), ", ")) end
+LUA

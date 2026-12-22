@@ -1,0 +1,3 @@
+#!/bin/sh
+# Lists every import in the Python files below this folder, once
+rg --type py --no-filename --no-line-number --only-matching --replace '$1' '^\s*((import|from)\s.*)' | sort -u

@@ -1,0 +1,7 @@
+# In every repo: files that nobody commits on purpose
+.DS_Store
+*.swp
+__pycache__/
+.cache/clangd/
+# Claude Code adds this line itself when it is missing, and chezmoi would then find a changed file
+**/.claude/settings.local.json

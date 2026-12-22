@@ -1,8 +1,0 @@
-#!/bin/sh
-# Installs the tools in ~/.pixi/manifests/pixi-global.toml. Runs again when that file changes:
-# {{ include "dot_pixi/manifests/pixi-global.toml" | sha256sum }}
-set -eu
-if [ ! -x "$HOME/.pixi/bin/pixi" ]; then
-  curl -fsSL https://pixi.sh/install.sh | PIXI_NO_PATH_UPDATE=1 bash
-fi
-"$HOME/.pixi/bin/pixi" global sync

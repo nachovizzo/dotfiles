@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# replace_word OLD NEW: replaces a text in all files below this folder, except the ones that git ignores. Both are plain
+# text, not patterns
+[ $# = 2 ] && [ -n "$1" ] || { echo "Usage: replace_word OLD NEW" >&2; exit 2; }
+files=(rg --files-with-matches --fixed-strings --hidden --glob '!.git' --sort path -e "$1")
+"${files[@]}" || { echo "replace_word: no file has $1" >&2; exit 1; }
+"${files[@]}" --null | OLD=$1 NEW=$2 xargs -0 perl -pi -e 's/\Q$ENV{OLD}\E/$ENV{NEW}/g'

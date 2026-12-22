@@ -1,0 +1,37 @@
+# The prompt: [@host] (venv) repo/folder (branch) ✗
+"$schema" = "https://starship.rs/config-schema.json"
+add_newline = false
+format = "$hostname$python$directory$git_branch$git_state${custom.dirty}"
+command_timeout = 1000 # milliseconds, for git in very big repos
+
+# Only over SSH and in containers, where it is easy to forget which machine this is
+[hostname]
+ssh_only = false
+detect_env_vars = ["SSH_CONNECTION", "DOCKER_ENV"]
+format = '[\[@$hostname\]](bold yellow) '
+
+# Only the name of the active venv
+[python]
+format = '([\($virtualenv\)](yellow) )'
+detect_extensions = []
+detect_files = []
+detect_folders = []
+
+# In a repo, the path from its root
+[directory]
+style = "blue"
+repo_root_style = "bold blue"
+format = '[$path]($style) '
+repo_root_format = '[$repo_root]($repo_root_style)[$path]($style) '
+truncation_length = 0
+
+[git_branch]
+format = '[\(](bold blue)[$branch](bold red)[\)](bold blue) '
+
+[custom.dirty]
+description = "Uncommitted changes, new files included"
+when = 'test -n "$(git status --porcelain 2>/dev/null)"'
+require_repo = true
+shell = ["sh"]
+symbol = "✗"
+format = "[$symbol](bold yellow) "

@@ -1,22 +1,23 @@
 #!/bin/sh
 # Installs this clone, as it is on disk, on this Mac but in a throwaway home folder and with an empty environment,
-# like a new user. Then runs verify.sh. The real home folder is not touched.
-# Homebrew is shared by the whole Mac, so outside CI this stops if the install would add anything to it,
-# and Homebrew does not update itself. Like docker.sh, it installs a plain copy
-# of the files git would commit.
+# like a new user. Then runs verify.sh. The real home folder is not touched. Like docker.sh, it installs a plain copy of
+# the files git would commit.
+# Homebrew is shared by the whole Mac, so outside CI this stops if the install would add anything to it.
 #   DOTFILES_BRANCH=name  install that branch from GitHub with the curl one-liner, instead of this clone
 set -eu
 cd "$(dirname "$0")/.."
-if [ -z "${CI:-}" ] &&
-  ! HOMEBREW_NO_AUTO_UPDATE=1 /opt/homebrew/bin/brew bundle check --no-upgrade --verbose --file=home/dot_Brewfile; then
-  echo "macos.sh: this would change this Mac's Homebrew. To install what is missing first:" >&2
-  echo "  brew bundle install --no-upgrade --file=home/dot_Brewfile" >&2
-  exit 1
-fi
 work=$(cd "$(mktemp -d)" && pwd -P)
 trap 'chmod -R u+w "$work"; rm -rf "$work"' EXIT
 mkdir "$work/home" "$work/repo"
-git ls-files -z --cached --others --exclude-standard | xargs -0 tar -cf - | tar -xf - -C "$work/repo"
+git ls-files -z --cached --others --exclude-standard | xargs -0 tar -cf - 2>/dev/null | tar -xf - -C "$work/repo"
+
+if [ -z "${CI:-}" ]; then
+  chezmoi execute-template --source "$work/repo" <"$work/repo/home/dot_Brewfile.tmpl" >"$work/Brewfile"
+  if ! HOMEBREW_NO_AUTO_UPDATE=1 /opt/homebrew/bin/brew bundle check --no-upgrade --verbose --file="$work/Brewfile"; then
+    echo "macos.sh: the install would add these to this Mac's Homebrew. Install them first, or let CI test this" >&2
+    exit 1
+  fi
+fi
 
 clean() {
   env -i HOME="$work/home" USER="$(id -un)" LOGNAME="$(id -un)" SHELL=/bin/zsh TERM=xterm-256color \

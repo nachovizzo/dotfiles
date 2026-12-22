@@ -1,0 +1,3 @@
+#!/bin/sh
+# get_remote [NAME]: copies the address of this repo's remote, origin by default
+url=$(git remote get-url "${1:-origin}") && printf %s "$url" | xcopy

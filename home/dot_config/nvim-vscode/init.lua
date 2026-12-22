@@ -1,0 +1,88 @@
+-- Neovim inside VS Code. It shares the options and keys of ~/.config/nvim, and gives VS Code the keys that need a plugin
+-- or a language server there. jk, kj and the Ctrl keys that reach Neovim are set in VS Code's settings.json
+local vscode = require("vscode")
+local nvim = vim.fs.dirname(vim.fn.stdpath("config")) .. "/nvim"
+package.path = nvim .. "/lua/?.lua;" .. package.path
+require("options")
+require("keys")
+-- Of its plugins, only the one that edits text
+vim.opt.runtimepath:append(vim.fs.dirname(vim.fn.stdpath("data")) .. "/nvim/site/pack/core/opt/vim-surround")
+
+vim.o.cmdheight = 2 -- the extension's default. With less, messages ask to press Enter
+
+require("bottom_cmdline")
+require("tabs")
+require("full_selection")
+require("undo")
+
+local function map(lhs, ...) -- a key to one or more of VS Code's commands
+  local commands = { ... }
+  vim.keymap.set("n", lhs, function()
+    for _, command in ipairs(commands) do
+      vscode.call(command)
+    end
+  end)
+end
+
+-- Only VS Code knows where a line wraps, so j and k need the extension's gj and gk. Not with a count or in a macro
+for _, key in ipairs({ "j", "k" }) do
+  local plain = "v:count || !empty(reg_recording() . reg_executing())"
+  vim.keymap.set("n", key, ("%s ? '%s' : 'g%s'"):format(plain, key, key), { expr = true, remap = true })
+  -- dj deletes up to the same column of the next line, like in the terminal
+  vim.keymap.set("o", key, ("v:count ? '%s' : 'v%s'"):format(key, key), { expr = true })
+end
+vim.keymap.set("n", "<Down>", "j", { remap = true })
+vim.keymap.set("n", "<Up>", "k", { remap = true })
+vim.keymap.set("n", "*", "*zz", { remap = true })
+
+-- Files
+map("<C-s>", "workbench.action.files.save")
+map("<leader>w", "workbench.action.files.save")
+map("<leader>s", "workbench.action.files.save")
+map("<leader>x", "workbench.action.files.save", "workbench.action.closeActiveEditor")
+map("<leader>q", "workbench.action.closeActiveEditor") -- asks when there are changes
+map("Q", "workbench.action.closeActiveEditor")
+map("H", "workbench.action.previousEditor")
+map("L", "workbench.action.nextEditor")
+map("<leader>6", "workbench.action.quickOpenPreviousRecentlyUsedEditorInGroup", "workbench.action.acceptSelectedQuickOpenItem")
+map("<leader>o", "workbench.action.navigateBack")
+map("<leader>,", "workbench.action.openSettingsJson")
+vim.keymap.set("n", "<leader>e", function() vim.fn.VSCodeExtensionNotify("open-file", vim.env.MYVIMRC, 0) end)
+-- Also restarts Neovim, so it can not wait for an answer
+vim.keymap.set("n", "<leader>r", function() vscode.action("workbench.action.reloadWindow") end)
+
+-- Around the editor
+map("<leader><Space>", "floatExplorer.toggle")
+map("<leader>m", "floatExplorer.toggleSide")
+map("<leader>B", "workbench.action.showAllEditors")
+vim.keymap.set("n", "<leader>b", function() require("left_side").toggle() end)
+map("Z", "workbench.action.toggleZenMode")
+map("<leader>z", "workbench.action.toggleZenMode")
+map("<leader>h", "workbench.action.focusLeftGroup")
+map("<leader>j", "workbench.action.focusBelowGroup")
+map("<leader>k", "workbench.action.focusAboveGroup")
+for key, kind in pairs({ d = "Dark", l = "Light" }) do
+  vim.keymap.set("n", "<leader>" .. key, function()
+    local theme = vscode.get_config("workbench.preferred" .. kind .. "ColorTheme")
+    vscode.update_config("workbench.colorTheme", theme, "global")
+  end)
+end
+
+-- Search
+local function find(text) vscode.action("workbench.action.findInFiles", { args = { { query = text } } }) end
+map("<C-p>", "workbench.action.quickOpen")
+vim.keymap.set("n", "<leader>ag", function() find(vim.fn.expand("<cword>")) end)
+vim.keymap.set("n", "<leader>Ag", function() find("") end)
+
+-- Code. gd, gD, gO and K are the extension's
+map("gh", "clangd.switchheadersource")
+map("gy", "editor.action.goToTypeDefinition")
+map("gi", "editor.action.goToImplementation")
+map("gr", "editor.action.goToReferences")
+map("g[", "editor.action.marker.prev")
+map("g]", "editor.action.marker.next")
+map("<leader>g]", "editor.action.marker.next")
+map("<leader>R", "editor.action.rename")
+map("<leader>cf", "editor.action.quickFix")
+map("<leader>f", "editor.action.formatDocument")
+vim.keymap.set("x", "<leader>f", function() vscode.action("editor.action.formatSelection") end)

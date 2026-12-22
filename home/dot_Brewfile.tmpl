@@ -1,0 +1,9 @@
+# Made from .chezmoidata/tools.toml in the dotfiles: add tools there. Update them with: brew upgrade
+{{- range $name, $tool := .tools }}
+{{-   if eq (dig "macos" (dig "from" "brew" $tool) $tool) "brew" }}
+brew "{{ dig "brew" (dig "package" $name $tool) $tool }}"
+{{-   end }}
+{{- end }}
+{{- range $name, $app := .desktop }}
+cask "{{ dig "brew" $name $app }}"
+{{- end }}

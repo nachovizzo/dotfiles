@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(test/docker.sh *)",
+      "Bash(test/macos.sh *)",
+      "Bash(test/verify.sh *)",
+      "Bash(chezmoi status *)",
+      "Bash(chezmoi diff *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh run list *)",
+      "Bash(gh run view *)"
+    ]
+  }
+}

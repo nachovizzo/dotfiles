@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# on_demand COMMAND [ARGUMENT...]: runs a program that is too big to install everywhere. If the system does not have it,
+# pixi downloads it the first time (Linux), or this says how to install it (macOS)
+case $1 in
+  ffprobe) package=ffmpeg ;;
+  gs) package=ghostscript ;;
+  magick) package=imagemagick ;;
+  *) package=$1 ;;
+esac
+if command -v "$1" >/dev/null; then exec "$@"; fi
+case $OSTYPE in
+  darwin*) echo "$1 is not installed. Install it with: brew install $package" >&2; exit 127 ;;
+  *) exec pixi exec --spec "$package" "$@" ;;
+esac

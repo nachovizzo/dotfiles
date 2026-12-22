@@ -1,0 +1,3 @@
+#!/bin/sh
+# grab [FILE]: copies its full path, or the one of the current folder
+path=$(realpath "${1:-.}") && printf %s "$path" | xcopy

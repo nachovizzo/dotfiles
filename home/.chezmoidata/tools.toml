@@ -1,0 +1,57 @@
+# Every tool, once. ~/.Brewfile, pixi's manifest, the apt and uv installs and the checks in test/verify.sh are made
+# from this file. To add a tool: /dotfiles-add NAME in Claude Code, or one line here.
+#
+# A tool comes from Homebrew on macOS and from conda-forge, through pixi, on Linux, and its name is its command.
+# Its line says more only where that is not so:
+#   package = "ripgrep"       its package has another name. brew = or pixi = instead, if only there
+#   commands = ["uv", "uvx"]  its package has several commands
+#   from = "uv"               a Python package, installed by uv on both systems
+#   linux = "apt"             comes from elsewhere on one system. macos = or linux =, with "uv", "apt" or "none"
+[tools]
+# Shell
+bat = {}
+btop = {}
+entr = {}
+eza = {}
+fd = { pixi = "fd-find" }
+fzf = {}
+hyperfine = {}
+jq = {}
+ouch = {}
+rclone = {}
+rg = { package = "ripgrep" }
+rsync = {}
+starship = {}
+tldr = { package = "tealdeer" }
+tmux = {}
+tmuxinator = { linux = "apt" } # not in conda-forge
+tokei = {}
+wget = {}
+zoxide = {}
+# Git
+delta = { package = "git-delta" }
+gh = {}
+git = {}
+git-lfs = {}
+lazygit = {}
+tig = {}
+# Neovim and its language servers
+clangd = { from = "uv" }
+lua-language-server = {}
+neocmakelsp = {}
+nvim = { brew = "neovim" }
+rumdl = { from = "uv" }
+ty = { from = "uv" }
+# C++ and Python. On Linux, cmake and ninja are Kitware's own builds: pixi's cmake silently uses the libraries in its
+# own environment when one is missing from the system
+clang-format = { from = "uv" }
+cmake = { linux = "uv" }
+gdb = { macos = "none" } # macOS has lldb
+ninja = { linux = "uv" }
+ruff = { from = "uv" }
+shfmt = { from = "uv", package = "shfmt-py" }
+uv = { commands = ["uv", "uvx"] }
+
+# Apps, only where there is a screen: a Homebrew cask on macOS, a snap on Linux
+[desktop]
+ghostty = {}

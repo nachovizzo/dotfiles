@@ -1,43 +1,16 @@
-# ~/.profile: executed by the command interpreter for login shells.
-# This file is not read by bash(1), if ~/.bash_profile or ~/.bash_login
-# exists.
-# see /usr/share/doc/bash/examples/startup-files for examples.
-# the files are located in the bash-doc package.
+# Login shells that are not zsh, and on Linux the desktop's session
+. "$HOME/.config/shell/env.sh"
 
-# the default umask is set in /etc/profile; for setting the umask
-# for ssh logins, install and configure the libpam-umask package.
-#umask 022
-
-# if running bash
-if [ -n "$BASH_VERSION" ]; then
-    # include .bashrc if it exists
-    if [ -f "$HOME/.bashrc" ]; then
-        . "$HOME/.bashrc"
-    fi
-fi
-
-# set PATH so it includes user's private bin if it exists
-if [ -d "$HOME/bin" ]; then
-    PATH="$HOME/bin:$PATH"
-fi
-
-# set PATH so it includes user's private bin if it exists
-if [ -d "$HOME/.local/bin" ]; then
-    PATH="$HOME/.local/bin:$PATH"
-fi
-
-# Tools installed without root by the minimal profile
-if [ -d "$HOME/.pixi/bin" ]; then
-    PATH="$HOME/.pixi/bin:$PATH"
-fi
-
-# Switch interactive logins to zsh where it is not the login shell, for example when it comes from pixi and
-# chsh is not allowed. Not with bash -lic 'command', which would lose the command
+# Interactive logins go to zsh where it could not be made the login shell. Not bash -lic 'command', which would lose
+# its command
 case $- in
 *i*)
-    if [ -z "$ZSH_VERSION" ] && [ -z "${BASH_EXECUTION_STRING:-}" ] && command -v zsh >/dev/null 2>&1; then
-        export SHELL="$(command -v zsh)"
-        exec "$SHELL" -l
-    fi
-    ;;
+  if [ -z "${ZSH_VERSION:-}" ] && [ -z "${BASH_EXECUTION_STRING:-}" ] && command -v zsh >/dev/null; then
+    export SHELL="$(command -v zsh)"
+    exec "$SHELL" -l
+  fi
+  ;;
 esac
+
+# Still bash: its own settings
+if [ -n "${BASH_VERSION:-}" ] && [ -f "$HOME/.bashrc" ]; then . "$HOME/.bashrc"; fi

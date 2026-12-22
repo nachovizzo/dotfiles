@@ -1,23 +1,18 @@
-# How to fix Disable-While-Typing Issues
+# Keyboard and touchpad on Linux laptops
 
-In Dell laptops (DELL XPS15) mainly the problem is that the keyboard is
-detected as an external keyboad, and therefore the libinput library will not
-pair it with the touchpad. That's why no matter what gconf , dconf, GUI, gnome
-version/editor you use will have an impact. The solution is studied deeply in
-[here](https://linuxtouchpad.org/libinput/2022/05/07/disable-while-typing.html).
-But for the records, in my case, I'm using keyd, so it's yet another virtual
-keyboard and the solution is to:
+The dotfiles only bring these files, because putting them in place needs root.
 
-```sh
-sudo mkdir -p /etc/libinput
-sudo cp $HOME/.config/keyboard/local-overrides.quirks /etc/libinput/
-```
+- `keyd.conf`, for [keyd](https://github.com/rvaiya/keyd): Caps Lock is Escape when tapped, and turns h, j, k, l into
+  arrows when held
 
-## `local-overrides.quirks` content
+  ```sh
+  sudo cp ~/.config/keyboard/keyd.conf /etc/keyd/default.conf && sudo keyd reload
+  ```
 
-```sh
-[Serial Keyboards]
-MatchUdevType=keyboard
-MatchName=keyd virtual keyboard
-AttrKeyboardIntegration=internal
-```
+- `local-overrides.quirks`: with keyd, the touchpad stays on while typing (seen on a Dell XPS 15), because libinput takes
+  keyd's keyboard for an external one. This tells it otherwise, see
+  [the explanation](https://linuxtouchpad.org/libinput/2022/05/07/disable-while-typing.html)
+
+  ```sh
+  sudo mkdir -p /etc/libinput && sudo cp ~/.config/keyboard/local-overrides.quirks /etc/libinput/
+  ```

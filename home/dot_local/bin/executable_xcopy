@@ -1,0 +1,11 @@
+#!/bin/sh
+# Copies its input to the clipboard: date | xcopy. Over SSH and in containers, to the clipboard of the computer in front
+# of you, which the terminal does (OSC 52)
+if [ -z "${SSH_CONNECTION:-}" ]; then
+  if command -v pbcopy; then exec pbcopy; fi >/dev/null
+  if [ -n "${WAYLAND_DISPLAY:-}" ] && command -v wl-copy; then exec wl-copy; fi >/dev/null
+  if [ -n "${DISPLAY:-}" ] && command -v xclip; then exec xclip -selection clipboard; fi >/dev/null
+fi
+if [ -n "${TMUX:-}" ]; then exec tmux load-buffer -w -; fi
+( : >/dev/tty ) 2>/dev/null || { echo "xcopy: there is no clipboard and no terminal here" >&2; exit 1; }
+printf '\033]52;c;%s\a' "$(base64 | tr -d '\n')" >/dev/tty

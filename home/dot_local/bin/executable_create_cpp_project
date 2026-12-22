@@ -1,12 +1,11 @@
-#!/bin/bash
-# @file      create_cpp_project
-# @author    Ignacio Vizzo     [ivizzo@uni-bonn.de]
-#
-# Copyright (c) 2022 Ignacio Vizzo, all rights reserved
-
-DIR=$(mktemp -d)
-mkdir -p $DIR
-pushd $DIR
-echo "Creating a new C++ Project in $(pwd)/"
-cp -r $HOME/.templates/cpp_project/. .
-tmuxinator
+#!/bin/sh
+# create_cpp_project [FOLDER]: a C++ project from ~/.templates/cpp_project, in a temporary folder by default. Opens it in
+# tmux: the code on the left, and on the right it builds and runs again at every save
+set -eu
+folder=${1:-$(mktemp -d "${TMPDIR:-/tmp}/cpp_XXXXXX")}
+mkdir -p "$folder"
+cd "$folder"
+[ -z "$(ls -A)" ] || { echo "create_cpp_project: $folder is not empty" >&2; exit 1; }
+cp -R ~/.templates/cpp_project/. .
+echo "New C++ project in $PWD"
+exec tmuxinator local
