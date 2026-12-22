@@ -1,0 +1,1 @@
+# Keeps ~/Library private (700). Without it, the font download in .chezmoiexternal.toml would create it as 755
