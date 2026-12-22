@@ -5,7 +5,7 @@ HYPHEN_INSENSITIVE="true"
 ZSH_TMUX_AUTOCONNECT="false"
 ZSH_TMUX_AUTOQUIT="true"
 ZSH_TMUX_AUTOSTART="false"
-ZSH_COMPDUMP=~/.zcompdump # not in this folder, next to its files
+ZSH_COMPDUMP=$HOME/.zcompdump
 
 plugins=(
     colored-man-pages
