@@ -100,7 +100,13 @@ Not part of the install, because it is over 300 MB. To get it: `curl -fsSL https
   - [ ] VS Code after Settings Sync
   - [ ] ROS 2 on Ubuntu arm64: build and run a workspace next to uv's Python and cmake
 - [ ] Float Explorer on the VS Code Marketplace. Then Settings Sync brings it, and
-      `home/.chezmoiscripts/run_onchange_after_30-vscode.sh.tmpl` can go
+      `home/.chezmoiscripts/run_onchange_after_30-vscode.sh.tmpl` can go:
+  - [ ] create the publisher `nachovizzo` at <https://marketplace.visualstudio.com/manage>
+  - [ ] in it, add Trusted Publishing for the repo `nachovizzo/float-explorer` and the workflow `release.yml`
+  - [ ] set the repo variable `MARKETPLACE=true` (`gh variable set MARKETPLACE -b true -R nachovizzo/float-explorer`)
+        and tag a release
+- [ ] Check the font, SFMono Nerd Font: that Ghostty, Neovim and VS Code's terminal use it, and that the icons in
+      Neovim, eza and the prompt show up instead of empty boxes
 - [ ] Secrets: move the old yadm archive to chezmoi's encryption. `gpg -d .local/share/yadm/archive | tar -t` lists it
 - [ ] Shared accounts (robots): the install replaces `.profile`, `.zshrc` and the rest. Decide whether to keep the
       machine's own
