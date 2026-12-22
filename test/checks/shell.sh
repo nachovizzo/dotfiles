@@ -2,7 +2,7 @@
 . ./lib.sh
 
 loads_everything() {
-  in_terminal "zsh -ic 'for name in omz git_prompt_info _zsh_autosuggest_start fzf-tab-complete fzf-history-widget zshz; do
+  in_terminal "zsh -ic 'for name in omz git_prompt_info _zsh_autosuggest_start fzf-tab-complete fzf-history-widget __zoxide_z prompt_starship_precmd; do
     (( \$+functions[\$name] )) || echo missing \$name; done'"
 }
 ls_understands_old_flags() { # -t and -L mean something else in eza

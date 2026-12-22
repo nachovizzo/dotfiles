@@ -24,7 +24,6 @@
 .config/tmux/tmux.conf.local
 .config/vscode-no-title-bar
 .config/zathura
-.config/starship.toml
 .config/zsh/aliases.zsh
 .config/zsh/custom
 .config/zsh/functions

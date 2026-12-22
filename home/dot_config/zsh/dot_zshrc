@@ -1,5 +1,6 @@
-([[ -n $DOCKER_ENV ]] || [[ -n $SSH_CONNECTION ]]) && ZSH_THEME="fwalch-hostname" || ZSH_THEME="fwalch"
+([[ -n $DOCKER_ENV ]] || [[ -n $SSH_CONNECTION ]]) && ZSH_THEME="fwalch-hostname" || ZSH_THEME="fwalch" # the starship plugin takes its place
 DISABLE_AUTO_UPDATE="true"
+ZSH_DISABLE_COMPFIX="true"
 ENABLE_CORRECTION="false"
 HYPHEN_INSENSITIVE="true"
 ZSH_TMUX_AUTOCONNECT="false"
@@ -14,8 +15,9 @@ plugins=(
     fzf
     fzf-tab
     git
+    starship
     tmux
-    z
+    zoxide
     zsh-autosuggestions
 )
 

@@ -36,6 +36,7 @@ file, the README, the tests and CI stay out of it.
   `~/.config/zsh`: `.zshenv` reads `~/.profile` and adds what only zsh needs, `.zprofile` reads it again on macOS, whose
   `/etc/zprofile` puts the system's folders first in `PATH`, `.zshrc` sets up oh-my-zsh, which loads the `*.zsh` files
   there (the functions that change the current shell), the themes and the extra plugins.
+  The prompt is starship's (`~/.config/starship.toml`), through its oh-my-zsh plugin. The fwalch themes stay.
   Everything else is a script in `~/.local/bin`, which must work from any shell and on both systems.
 - **Neovim uses what it has built in** (0.12 or newer): language servers, completion and the plugin manager. No node and
   no plugins that need building. The plugins are at the revisions in `nvim-pack-lock.json`, and the install step checks

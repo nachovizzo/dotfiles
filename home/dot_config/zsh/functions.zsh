@@ -32,3 +32,12 @@ ag() {
     rg --smart-case "${flags[@]}"
   fi
 }
+
+# Like yadm did, the prompt shows a dim ⌂ when the home differs from the dotfiles: chezmoi status and chezmoi diff say
+# how. chezmoi takes 0.2 s, so it runs in the background after each command, and the next prompt shows what it found
+_dotfiles_status() {
+  [[ -n $_dotfiles_pid ]] && kill -0 $_dotfiles_pid 2>/dev/null && return # the last one is still running
+  { chezmoi status >|~/.cache/dotfiles-status.$$ 2>/dev/null; mv -f ~/.cache/dotfiles-status.$$ ~/.cache/dotfiles-status } &!
+  _dotfiles_pid=$!
+}
+precmd_functions+=(_dotfiles_status)
