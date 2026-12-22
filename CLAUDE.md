@@ -41,6 +41,8 @@ file, the README, the tests and CI stay out of it.
 - **Neovim uses what it has built in** (0.12 or newer): language servers, completion and the plugin manager. No node and
   no plugins that need building. The plugins are at the revisions in `nvim-pack-lock.json`, and the install step checks
   that they really are.
+- **One theme, Catppuccin Mocha**, because Ghostty and Neovim both come with it, so their backgrounds are the same. The
+  rest (prompt, tmux, eza) uses the terminal's 16 colors.
 - **Big programs that few scripts need** (ffmpeg, ImageMagick, Ghostscript) are not in the list. The scripts call them
   through `on_demand`.
 - **Downloads** that are not tools (oh-my-zsh and its plugins, the gdb dashboard, the font) are in `home/.chezmoiexternal.toml`.

@@ -64,5 +64,5 @@ map(nx, "<leader>o", "<C-o>")
 
 map(nx, "<leader>e", "<Cmd>e $MYVIMRC<CR>")
 map("n", "<leader>r", "<Cmd>restart<CR>")
-map("n", "<leader>d", "<Cmd>colorscheme xcodedark<CR>")
-map("n", "<leader>l", "<Cmd>colorscheme xcodelight<CR>")
+map("n", "<leader>d", "<Cmd>set background=dark<CR>")
+map("n", "<leader>l", "<Cmd>set background=light<CR>")

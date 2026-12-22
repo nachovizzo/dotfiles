@@ -20,10 +20,6 @@
       "rev": "c3c86b1f7bd0b5da81f04d6a36b137ae50f2f44e",
       "src": "https://github.com/folke/snacks.nvim"
     },
-    "vim-colors-xcode": {
-      "rev": "a3240094a4694fcc801148eadf233ab1e7d5cc4f",
-      "src": "https://github.com/nachovizzo/vim-colors-xcode"
-    },
     "vim-fugitive": {
       "rev": "3b753cf8c6a4dcde6edee8827d464ba9b8c4a6f0",
       "src": "https://github.com/tpope/vim-fugitive"

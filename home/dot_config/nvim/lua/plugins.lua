@@ -4,7 +4,6 @@ vim.pack.add(vim.tbl_map(function(name) return "https://github.com/" .. name end
   "folke/snacks.nvim", -- search, explorer, start screen and zen mode
   "nvim-mini/mini.icons",
   "nvim-mini/mini.tabline", -- the open buffers, at the top
-  "nachovizzo/vim-colors-xcode",
   "nachovizzo/committia.vim", -- the diff next to the commit message
   "christoomey/vim-tmux-navigator",
   "tpope/vim-surround",
@@ -13,7 +12,20 @@ vim.pack.add(vim.tbl_map(function(name) return "https://github.com/" .. name end
   "lambdalisue/vim-suda", -- :SudaWrite
 }))
 
-vim.cmd.colorscheme("xcodedark")
+-- Comes with Neovim, and Ghostty has the same one. Its line numbers are too dark, its variables all pink,
+-- and const and namespace look like types
+vim.api.nvim_create_autocmd("ColorScheme", {
+  pattern = "catppuccin",
+  callback = function()
+    vim.api.nvim_set_hl(0, "LineNr", { link = "NonText" })
+    vim.api.nvim_set_hl(0, "@variable", { link = "Normal" })
+    vim.api.nvim_set_hl(0, "StorageClass", { link = "Statement" })
+    vim.api.nvim_set_hl(0, "cStructure", { link = "Statement" })
+    vim.api.nvim_set_hl(0, "cppStructure", { link = "Statement" })
+    vim.api.nvim_set_hl(0, "@lsp.type.parameter", { link = "Identifier" })
+  end,
+})
+vim.cmd.colorscheme("catppuccin")
 require("mini.icons").setup()
 require("mini.tabline").setup()
 
