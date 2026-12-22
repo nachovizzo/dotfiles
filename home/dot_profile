@@ -14,6 +14,8 @@ export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 export EDITOR=nvim
 export LESS="-R --mouse"
 export BAT_THEME='Monokai Extended'
+# eza: color only by type (folders, links, executables), the details in the normal color, nothing underlined
+export EZA_COLORS='reset:ur=0:uw=0:ux=0:ue=0:gr=0:gw=0:gx=0:tr=0:tw=0:tx=0:su=0:sf=0:xa=0:xx=0:sn=0:sb=0:uu=0:un=0:gu=0:gn=0:da=0:lp=0'
 export DATASETS=$HOME/data/
 export UV_VENV_SEED=1
 export CPM_SOURCE_CACHE=$HOME/.cache/CPM
