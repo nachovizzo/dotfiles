@@ -37,7 +37,6 @@ vim.api.nvim_create_autocmd("ColorScheme", {
       SnacksPickerPathIgnored = "Comment",
       SnacksPickerDir = "Comment",
       SnacksPickerTotals = "Comment",
-      SnacksPickerGitStatusUntracked = "Comment",
     }) do
       vim.api.nvim_set_hl(0, group, { link = link })
     end
@@ -59,7 +58,14 @@ require("snacks").setup({
     },
   },
   explorer = {},
-  zen = { win = { width = 94 }, toggles = {} },
+  zen = {
+    center = false,
+    win = {
+      width = function() return vim.o.columns end, -- 0 would add a label
+      backdrop = false,
+      wo = { number = false, signcolumn = "no" },
+    },
+  },
   dashboard = {
     preset = {
       keys = {
@@ -85,11 +91,16 @@ map("n", "<leader>m", function() Snacks.explorer() end)
 map("n", "<leader>b", function() Snacks.picker.buffers({ focus = "list", layout = "sidebar" }) end)
 map("n", "<leader><Space>", function() Snacks.explorer({ auto_close = true, layout = explorer.popup }) end)
 
-map("n", "Z", function() Snacks.zen() end)
--- Also without tmux's other panes and its bar
-map("n", "<leader>z", function()
-  local function tmux(status)
-    if vim.env.TMUX then vim.system({ "tmux", "resize-pane", "-Z", ";", "set", "status", status }) end
+-- Only the text. With tmux, also without its other panes and its bar
+local function zen(tmux)
+  local function show(on)
+    vim.o.ruler = on
+    if tmux and vim.env.TMUX then
+      vim.system({ "tmux", "resize-pane", "-Z", ";", "set", "status", on and "on" or "off" })
+    end
   end
-  Snacks.zen({ on_open = function() tmux("off") end, on_close = function() tmux("on") end })
-end)
+  -- The default toggles dim the text away from the cursor. In setup, an empty list would not remove them
+  Snacks.zen({ toggles = {}, on_open = function() show(false) end, on_close = function() show(true) end })
+end
+map("n", "Z", function() zen(false) end)
+map("n", "<leader>z", function() zen(true) end)

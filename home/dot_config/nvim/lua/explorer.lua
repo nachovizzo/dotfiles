@@ -119,6 +119,8 @@ local list_keys = vim.tbl_extend("force", mouse_keys, {
   ["P"] = "remember_preview",
 })
 
+local input_keys = vim.tbl_extend("force", mouse_keys, { ["<Esc>"] = { "close_search", mode = { "i", "n" } } })
+
 local popup_layout = {
   box = "horizontal",
   width = 0.8,
@@ -140,6 +142,30 @@ local function popup()
   local hidden = vim.g.EXPLORER_PREVIEW == 1 and { "input" } or { "input", "preview" }
   return { hidden = hidden, layout = vim.deepcopy(popup_layout) }
 end
+
+-- The search shows only while it is used
+local sidebar = {
+  hidden = { "input" },
+  auto_hide = { "input" },
+  preview = { main = true, enabled = false },
+  layout = {
+    box = "vertical",
+    position = "left",
+    width = 40,
+    min_width = 40,
+    height = 0,
+    backdrop = false,
+    border = "none",
+    {
+      box = "vertical",
+      border = "top",
+      title = "{title}",
+      { win = "input", height = 1, border = "bottom" },
+      { win = "list", border = "none" },
+    },
+    { win = "preview" },
+  },
+}
 
 -- The sidebar's preview is a window over the editor, as big as the popup
 local function float_preview(picker)
@@ -163,7 +189,7 @@ end
 
 return {
   source = {
-    layout = { preset = "sidebar", preview = { main = true, enabled = false } },
+    layout = sidebar,
     on_show = function(picker)
       fitted = nil
       float_preview(picker)
@@ -174,6 +200,8 @@ return {
     on_change = fit_when_loaded,
     hidden = true,
     ignored = true,
+    git_status = false,
+    diagnostics = false,
     preview = preview_after_license,
     icons = { tree = { middle = "│ " } }, -- only the last file of a folder has a branch
     actions = {
@@ -192,11 +220,19 @@ return {
       close_preview_or_cancel = function(picker)
         if floats(picker) then picker:toggle("preview", { enable = false }) else picker:action("cancel") end
       end,
+      -- In the sidebar, only the search
+      close_search = function(picker)
+        if not picker.preview.main then return picker:close() end
+        vim.cmd.stopinsert()
+        picker.input:set("", "")
+        picker:focus("list")
+        picker:find()
+      end,
       line_fit_or_confirm = function(picker)
         if on_line() then resize(nil) else picker:action("confirm") end
       end,
     },
-    win = { list = { keys = list_keys }, input = { keys = mouse_keys }, preview = { keys = mouse_keys } },
+    win = { list = { keys = list_keys }, input = { keys = input_keys }, preview = { keys = mouse_keys } },
   },
   popup = popup,
 }
