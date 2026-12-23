@@ -5,19 +5,18 @@ screen. Managed with [chezmoi](https://www.chezmoi.io). How it works and why is 
 
 ## Install
 
+```sh
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/nachovizzo/dotfiles/main/install.sh)"
+```
+
 <details>
-  <summary> `curl` installed?</summary>
-  Make sure you have `curl` installed, if you are not sure, then:
+<summary><b>curl</b> not installed?</summary>
 
 ```sh
 command -v curl >/dev/null || { sudo apt-get update && sudo apt-get install -y curl; }
 ```
 
 </details>
-
-```sh
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/nachovizzo/dotfiles/main/install.sh)"
-```
 
 ## Every day
 
