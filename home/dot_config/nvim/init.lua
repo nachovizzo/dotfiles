@@ -6,8 +6,6 @@ end
 
 vim.o.termguicolors = true -- before the colors
 vim.o.number = true
-vim.o.numberwidth = 3 -- no empty column in files of less than 100 lines
-vim.o.signcolumn = "number"
 vim.o.cursorline = true
 vim.o.colorcolumn = "+1"
 vim.o.linebreak = true

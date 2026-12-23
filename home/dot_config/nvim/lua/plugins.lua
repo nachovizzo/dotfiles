@@ -2,6 +2,7 @@
 -- to accept them, and then chezmoi re-add ~/.config/nvim/nvim-pack-lock.json
 vim.pack.add(vim.tbl_map(function(name) return "https://github.com/" .. name end, {
   "folke/snacks.nvim", -- search, explorer, start screen and zen mode
+  "nvim-mini/mini.diff", -- the lines that changed since the last commit
   "nvim-mini/mini.icons",
   "nvim-mini/mini.tabline", -- the open buffers, at the top
   "lunacookies/vim-colors-xcode",
@@ -45,6 +46,9 @@ vim.api.nvim_create_autocmd("ColorScheme", {
       local line = vim.api.nvim_get_hl(0, { name = color, link = false }).fg
       vim.api.nvim_set_hl(0, "DiagnosticUnderline" .. kind, { undercurl = true, sp = line })
     end
+    for kind, color in pairs({ Add = "Special", Change = "Signify", Delete = "ErrorMsg" }) do
+      vim.api.nvim_set_hl(0, "MiniDiffSign" .. kind, { link = color })
+    end
     -- The current tab is part of the editor, and the others of the bar
     local current = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
     current.bold = true
@@ -61,6 +65,7 @@ vim.api.nvim_create_autocmd("ColorScheme", {
 vim.cmd.colorscheme("xcodehc")
 require("mini.icons").setup()
 require("tabs")
+require("changes")
 
 local explorer = require("explorer")
 local up_and_down = { ["<C-j>"] = { "list_down", mode = { "i", "n" } }, ["<C-k>"] = { "list_up", mode = { "i", "n" } } }
@@ -79,7 +84,7 @@ require("snacks").setup({
     win = {
       width = function() return vim.o.columns end, -- 0 would add a label
       backdrop = false,
-      wo = { number = false, signcolumn = "no" },
+      wo = { number = false, statuscolumn = "" },
     },
   },
   dashboard = {

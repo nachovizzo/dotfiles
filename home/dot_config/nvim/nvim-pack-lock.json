@@ -8,6 +8,10 @@
       "rev": "fcebc2d72e17e2c5d044635188fa4debbf103fb3",
       "src": "https://github.com/nachovizzo/committia.vim"
     },
+    "mini.diff": {
+      "rev": "92385df93f81a0934e50c03615865041bc074b28",
+      "src": "https://github.com/nvim-mini/mini.diff"
+    },
     "mini.icons": {
       "rev": "5d58117d176c133f4cb5585ec8cb3450881c89a0",
       "src": "https://github.com/nvim-mini/mini.icons"
