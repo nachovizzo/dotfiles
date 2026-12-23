@@ -15,44 +15,6 @@ Then log in again. A bare container has no `curl`: as root, `apt-get update && a
 
 VS Code is the only thing to install by hand. Sign in to Settings Sync, and it is ready.
 
-## What is behind the commands
-
-| You type                             | What runs                                                                                             |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `ls`, `l`, `ll`, `tree`              | [eza](https://eza.rocks), and `ls` keeps its old flags                                                |
-| `cat`                                | [bat](https://github.com/sharkdp/bat), plain text when piped                                          |
-| `ag`                                 | [ripgrep](https://github.com/BurntSushi/ripgrep), with the old flags                           |
-| `git diff`, `git show`, `git log -p` | [delta](https://dandavison.github.io/delta/)                                                          |
-| `z dotfiles`                         | [zoxide](https://github.com/ajeetdsouza/zoxide): jumps to a folder you have been in                   |
-| `x archive.tar.gz`                   | oh-my-zsh's extract: extracts anything                                                                |
-| `htop`                               | [btop](https://github.com/aristocratos/btop)                                                          |
-| `tldr tar`                           | [tealdeer](https://tealdeer-rs.github.io/tealdeer/): examples instead of a manual                     |
-| `python`, `pipx`                     | [uv](https://docs.astral.sh/uv/)                                                                      |
-
-New ones worth ten minutes: `lazygit` (or `lg`), `gh`, `fd`, and in the terminal Ctrl-R (history), Ctrl-T (files) and
-Alt-C (folders; on a Mac, Escape and then c).
-`command ls` runs the original of any of them.
-
-## My own commands
-
-| Command                                             | What it does                                                                |
-| --------------------------------------------------- | --------------------------------------------------------------------------- |
-| `ping_till_alive robot`                             | waits until a machine answers and notifies you. `-p 22` waits for a port    |
-| `mount_remote`                                      | mounts a folder of another machine through SSH. It asks what, where and how |
-| `create_cpp_project`                                | a C++ project in tmux that builds and runs at every save                    |
-| `video`                                             | compresses, cuts, splits, speeds up and converts videos                     |
-| `shrinkpdf`, `png_to_pdf`                           | smaller PDFs, and images to PDF                                             |
-| `replace_word OLD NEW`                              | replaces a text in all files of a project                                   |
-| `cpp_sources`, `check_includes`, `check_imports`    | list the C++ files, the includes and the Python imports                     |
-| `merge_compile_commands`                            | one compile_commands.json for a ROS workspace                               |
-| `run_docker_cwd IMAGE`, `run_root_docker_cwd IMAGE` | a container with the current folder inside                                  |
-| `get_remote`, `open_remote`, `git bb`               | copy or open the address of the repo, list its branches                     |
-| `grab FILE`, `xcopy`                                | copy a path, or any output, to the clipboard. Also over SSH                 |
-| `gitignore c++`, `zip_folder`, `take`               | a .gitignore, a zip, a new folder to work in                                |
-
-The bigger ones explain themselves with `-h`. ffmpeg, ImageMagick and Ghostscript are not installed until something needs
-them: Linux downloads them on first use, and macOS prints the `brew install` line.
-
 ## Python
 
 The system's `python3` belongs to the system: apt and ROS 2 use it, and nothing here replaces it. Everything else uses a
