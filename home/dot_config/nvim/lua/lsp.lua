@@ -55,10 +55,7 @@ local function float() -- the window with a signature, a hover or a diagnostic
 end
 
 -- When the cursor stays: the other uses of the symbol, and the problem under it
-vim.diagnostic.config({
-  severity_sort = true,
-  signs = { text = { [vim.diagnostic.severity.ERROR] = ">>", [vim.diagnostic.severity.WARN] = "⚠" } },
-})
+vim.diagnostic.config({ severity_sort = true, signs = false })
 autocmd("CursorHold", {
   callback = function()
     if supports("documentHighlight") then vim.lsp.buf.document_highlight() end

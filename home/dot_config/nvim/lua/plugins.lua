@@ -40,11 +40,27 @@ vim.api.nvim_create_autocmd("ColorScheme", {
     }) do
       vim.api.nvim_set_hl(0, group, { link = link })
     end
+    -- Problems have a wavy line under the text, as in VS Code
+    for kind, color in pairs({ Error = "ErrorMsg", Warn = "WarningMsg", Info = "Directory" }) do
+      local line = vim.api.nvim_get_hl(0, { name = color, link = false }).fg
+      vim.api.nvim_set_hl(0, "DiagnosticUnderline" .. kind, { undercurl = true, sp = line })
+    end
+    -- The current tab is part of the editor, and the others of the bar
+    local current = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
+    current.bold = true
+    for _, kind in ipairs({ "", "Modified" }) do
+      vim.api.nvim_set_hl(0, "MiniTabline" .. kind .. "Current", current)
+      vim.api.nvim_set_hl(0, "MiniTabline" .. kind .. "Visible", { link = "Normal" })
+    end
+    vim.api.nvim_set_hl(0, "MiniTablineFill", { link = "TabLineFill" })
+    -- The bar with the file name, at the bottom, has the color of the one with the tabs
+    local bar = vim.api.nvim_get_hl(0, { name = "TabLineFill", link = false })
+    vim.api.nvim_set_hl(0, "StatusLine", { fg = current.fg, bg = bar.bg })
   end,
 })
 vim.cmd.colorscheme("xcodehc")
 require("mini.icons").setup()
-require("mini.tabline").setup()
+require("tabs")
 
 local explorer = require("explorer")
 local up_and_down = { ["<C-j>"] = { "list_down", mode = { "i", "n" } }, ["<C-k>"] = { "list_up", mode = { "i", "n" } } }

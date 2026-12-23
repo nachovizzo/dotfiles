@@ -6,6 +6,7 @@ end
 
 vim.o.termguicolors = true -- before the colors
 vim.o.number = true
+vim.o.numberwidth = 3 -- no empty column in files of less than 100 lines
 vim.o.signcolumn = "number"
 vim.o.cursorline = true
 vim.o.colorcolumn = "+1"
@@ -13,6 +14,16 @@ vim.o.linebreak = true
 vim.o.splitbelow = true
 vim.o.splitright = true
 vim.o.updatetime = 300 -- until the cursor counts as held
+
+-- The window's title is the file, also while the explorer or a search is open
+vim.o.title = true
+vim.o.titlestring = "nvim"
+vim.api.nvim_create_autocmd({ "BufEnter", "BufFilePost" }, {
+  callback = function()
+    local name = vim.fn.expand("%:t")
+    if vim.bo.buftype == "" and name ~= "" then vim.o.titlestring = name:gsub("%%", "%%%%") end
+  end,
+})
 
 vim.o.swapfile = false
 vim.o.writebackup = false
