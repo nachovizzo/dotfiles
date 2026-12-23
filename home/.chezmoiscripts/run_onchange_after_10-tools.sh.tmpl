@@ -21,6 +21,12 @@ printf '%s\n' {{ range $name, $tool := .tools }}
 {{-     dig "package" $name $tool }} {{ end }}
 {{- end }}| xargs -P 8 -n 1 uv tool install --quiet
 
+# Claude Code, which updates itself
+if ! command -v claude >/dev/null; then
+  installer=$(curl -fsSL https://claude.ai/install.sh)
+  bash -c "$installer"
+fi
+
 # The examples that tldr shows
 tldr --update --quiet
 

@@ -15,5 +15,7 @@ if [ "$(uname -s)" = Darwin ]; then
       ObjC.unwrap(ObjC.castRefToObject($.LSCopyDefaultRoleHandlerForContentType($("public.unix-executable"), 0xFFFFFFFF)))'
   }
   check "Ghostty is the default terminal" test "$(default_terminal)" = com.mitchellh.ghostty
+  caps_lock_is_escape() { hidutil property --get UserKeyMapping | tr -d ' \n' | grep -q 'Dst=30064771113;HIDKeyboardModifierMappingSrc=30064771129'; }
+  check "Caps Lock is Escape" caps_lock_is_escape
 fi
 exit $failed

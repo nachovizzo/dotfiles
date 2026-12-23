@@ -1,0 +1,14 @@
+#!/bin/sh
+# Caps Lock is Escape, without root. For more on Linux, see ~/.config/keyboard
+set -eu
+{{ if eq .chezmoi.os "darwin" }}
+# What launchd does at every login, now. Runs again when it changes:
+# {{ include "private_Library/LaunchAgents/com.local.KeyRemapping.plist" | sha256sum }}
+mapping=$(plutil -extract ProgramArguments.3 raw "$HOME/Library/LaunchAgents/com.local.KeyRemapping.plist")
+hidutil property --set "$mapping" >/dev/null
+{{ else }}
+# GNOME's setting, where there is one
+key="org.gnome.desktop.input-sources xkb-options"
+# shellcheck disable=SC2086 # a schema and its key
+if gsettings writable $key >/dev/null 2>&1; then gsettings set $key "['caps:escape']"; fi
+{{ end -}}

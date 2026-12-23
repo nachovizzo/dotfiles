@@ -39,6 +39,7 @@ bring_nothing_else() {
 }
 check "all $count tools come from the right place" come_from_the_right_place
 check "all $count tools start" quiet start
+check "Claude Code starts" at_most 20 "$HOME/.local/bin/claude" --version
 check "they put nothing else in PATH" quiet bring_nothing_else
 
 # C++
