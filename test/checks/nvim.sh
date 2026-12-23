@@ -30,6 +30,7 @@ explores() { # in the editor's colors, and P shows the file without its license,
   mkdir "$work/explorer" && cd "$work/explorer" || return
   printf '// Copyright\n//\n//\n//\n//\n// MIT License\nint x;\n' >a.cpp
   in_nvim a.cpp 'local function background(group) return vim.api.nvim_get_hl(0, { name = group, link = false }).bg end
+    vim.g.EXPLORER_PREVIEW, vim.g.EXPLORER_WIDTH = nil, nil -- what it remembers
     type_keys("<Space><Space>")
     local explorer
     wait("file in the explorer", function()
@@ -49,7 +50,28 @@ explores() { # in the editor's colors, and P shows the file without its license,
     end)
     local tree, preview = explorer.list.win.win, explorer.preview.win.win
     local width = vim.api.nvim_win_get_width
-    assert(width(tree) < width(preview), "the tree is as wide as the preview")'
+    assert(width(tree) < width(preview), "the tree is as wide as the preview")
+    local function reopen(keys)
+      explorer:close()
+      vim.wait(200)
+      type_keys(keys)
+      wait("explorer with " .. keys, function()
+        explorer = Snacks.picker.get({ source = "explorer" })[1]
+        local item = explorer and explorer:current()
+        return item and item.file:find("a.cpp")
+      end)
+    end
+    explorer:action("remember_preview")
+    explorer:action("remember_preview")
+    reopen("<Space><Space>")
+    wait("preview like the last time", function() return explorer.preview.win:valid() end)
+    reopen("<Space>m")
+    assert(not explorer.preview.win:valid(), "the sidebar opens with the preview")
+    explorer:action("remember_preview")
+    wait("preview of the sidebar", function() return explorer.preview.win:valid() end)
+    explorer:action({ "leave_preview", "confirm" })
+    vim.wait(500)
+    assert(not explorer.closed and not explorer.preview.win:valid(), "opening a file closes the sidebar, or leaves its preview")'
 }
 knows_cpp() { # the system's headers too, in a new CMake project
   mkdir "$work/cpp" && cd "$work/cpp" || return

@@ -83,7 +83,7 @@ map("n", "<leader>a", function() Snacks.picker.grep_word({ focus = "list" }) end
 map("n", "<leader>Ag", function() Snacks.picker.grep() end)
 map("n", "<leader>m", function() Snacks.explorer() end)
 map("n", "<leader>b", function() Snacks.picker.buffers({ focus = "list", layout = "sidebar" }) end)
-map("n", "<leader><Space>", function() Snacks.explorer({ layout = explorer.popup }) end)
+map("n", "<leader><Space>", function() Snacks.explorer({ auto_close = true, layout = explorer.popup }) end)
 
 map("n", "Z", function() Snacks.zen() end)
 -- Also without tmux's other panes and its bar

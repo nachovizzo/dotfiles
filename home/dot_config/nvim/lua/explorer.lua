@@ -38,8 +38,14 @@ local function tree_width()
   end
   local total = vim.api.nvim_win_get_width(picker.layout.root.win)
   if vim.g.EXPLORER_WIDTH then return math.max(12, math.min(vim.g.EXPLORER_WIDTH, total - 20)) end
-  fitted = fitted or names_width(picker)
-  return math.min(fitted, math.floor(total / 2))
+  if picker.list:count() > 0 then fitted = fitted or names_width(picker) end
+  return math.min(fitted or 32, math.floor(total / 2))
+end
+
+-- When the popup opens with its preview, the names are not there yet
+local function fit_when_loaded(picker)
+  if fitted or vim.g.EXPLORER_WIDTH or picker.preview.main or picker.layout:is_hidden("preview") then return end
+  if picker.list:count() > 0 then picker.layout:update() end
 end
 
 -- The line between the tree and the preview: drag it to resize them, double-click it to fit the names again
@@ -86,40 +92,85 @@ local mouse_keys = {
 local list_keys = vim.tbl_extend("force", mouse_keys, {
   ["<2-LeftMouse>"] = "line_fit_or_confirm",
   ["<Left>"] = "explorer_close", -- as h and l
-  ["<Right>"] = "confirm",
+  ["<Right>"] = { { "leave_preview", "confirm" } },
+  ["l"] = { { "leave_preview", "confirm" } },
+  ["<CR>"] = { { "leave_preview", "confirm" } },
+  ["q"] = "close_preview_or_cancel",
+  ["<Esc>"] = "close_preview_or_cancel",
+  ["p"] = "remember_preview", -- as in VS Code
+  ["P"] = "remember_preview",
 })
+
+local popup_layout = {
+  box = "horizontal",
+  width = 0.8,
+  min_width = 120,
+  height = 0.8,
+  border = true,
+  title = "{title} {flags}",
+  {
+    box = "vertical",
+    width = tree_width,
+    { win = "input", height = 1, border = "bottom" },
+    { win = "list", border = "none" },
+  },
+  { win = "preview", border = "left" },
+}
+
+-- With the preview if it was open the last time. The search is hidden until / or i
+local function popup()
+  local hidden = vim.g.EXPLORER_PREVIEW == 1 and { "input" } or { "input", "preview" }
+  return { hidden = hidden, layout = vim.deepcopy(popup_layout) }
+end
+
+-- The sidebar's preview is a window over the editor, as big as the popup
+local function float_preview(picker)
+  if not picker.preview.main then return end
+  local win, size = picker.preview.win, popup_layout
+  win.opts = vim.tbl_deep_extend("force", win.opts, {
+    relative = "editor",
+    width = size.width,
+    min_width = size.min_width,
+    height = size.height,
+    border = true,
+    title = "{preview}",
+    wo = { winhighlight = picker.preview.winhl },
+  })
+  win.opts.win = nil
+end
+
+local function floats(picker)
+  return picker.preview.main and picker.preview.win:valid()
+end
 
 return {
   source = {
-    auto_close = true,
+    layout = { preset = "sidebar", preview = { main = true, enabled = false } },
+    on_show = function(picker)
+      fitted = nil
+      float_preview(picker)
+    end,
+    on_change = fit_when_loaded,
     hidden = true,
     ignored = true,
     preview = preview_after_license,
     icons = { tree = { middle = "│ " } }, -- only the last file of a folder has a branch
     actions = {
+      remember_preview = function(picker)
+        picker:toggle("preview")
+        if not picker.preview.main then vim.g.EXPLORER_PREVIEW = picker.layout:is_hidden("preview") and 0 or 1 end
+      end,
+      leave_preview = function(picker, item)
+        if floats(picker) and item and not item.dir then picker:toggle("preview", { enable = false }) end
+      end,
+      close_preview_or_cancel = function(picker)
+        if floats(picker) then picker:toggle("preview", { enable = false }) else picker:action("cancel") end
+      end,
       line_fit_or_confirm = function(picker)
         if on_line() then resize(nil) else picker:action("confirm") end
       end,
     },
     win = { list = { keys = list_keys }, input = { keys = mouse_keys }, preview = { keys = mouse_keys } },
   },
-  popup = {
-    preview = false,
-    hidden = { "input" }, -- until / or i
-    layout = {
-      box = "horizontal",
-      width = 0.8,
-      min_width = 120,
-      height = 0.8,
-      border = true,
-      title = "{title} {flags}",
-      {
-        box = "vertical",
-        width = tree_width,
-        { win = "input", height = 1, border = "bottom" },
-        { win = "list", border = "none" },
-      },
-      { win = "preview", border = "left" },
-    },
-  },
+  popup = popup,
 }
