@@ -75,7 +75,7 @@ file, the README, the tests and CI stay out of it.
 - Test every change in a clean container before committing: `test/docker.sh ubuntu:26.04`. It installs the files git
   would commit, uncommitted changes included. `DOCKER_PLATFORM=linux/amd64` for x86. On a Mac, also `test/macos.sh`.
 - When something broke and no check noticed, add one in `test/checks/`.
-- This Mac's home is installed from `~/Developer/dotfiles` (`sourceDir`). Edits there are not live until
+- The repo is in `~/.local/share/chezmoi` on every machine, this Mac included. Edits there are not live until
   `chezmoi apply`: run it on the real home only when asked.
 - The repo is public: no server names, users or keys. They go in `~/.zshrc_local` or `~/.secrets`.
 - Never commit `pip.conf`, it contains credentials. Stage files by name, not whole folders.

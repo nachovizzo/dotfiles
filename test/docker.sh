@@ -19,13 +19,16 @@ docker run --rm ${shell:+-it} ${DOCKER_PLATFORM:+--platform "$DOCKER_PLATFORM"} 
   set -e
   # A fresh machine: a user with sudo, and the system python3 that ROS 2 uses. The install brings the rest
   apt-get update -qq >/dev/null
-  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq curl ca-certificates sudo locales python3 >/dev/null
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq sudo locales python3 >/dev/null
   useradd -m -s /bin/bash robot
   echo "robot ALL=(ALL) NOPASSWD:ALL" >/etc/sudoers.d/robot
   if [ -n "$BRANCH" ]; then
     url=https://raw.githubusercontent.com/nachovizzo/dotfiles/$BRANCH/install.sh
-    install="sh -c \"\$(curl -fsSL $url)\" -- --branch $BRANCH"
+    # The two lines of the README, on a machine without curl
+    install="command -v curl >/dev/null || { sudo apt-get update && sudo apt-get install -y curl; }
+      sh -c \"\$(curl -fsSL $url)\" -- --branch $BRANCH"
   else
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq curl >/dev/null
     install="sh /dotfiles/install.sh --source /dotfiles"
   fi
   su - robot -c "$install"

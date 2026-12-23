@@ -1,5 +1,6 @@
 #!/bin/sh
-# Installs the dotfiles on a new machine. Needs curl, and sudo only to install missing system packages:
+# Installs the dotfiles on a new machine. Needs curl (the README installs it where it is missing), and sudo only
+# to install missing system packages:
 #   sh -c "$(curl -fsSL https://raw.githubusercontent.com/nachovizzo/dotfiles/main/install.sh)" -- [options]
 #
 # Options:

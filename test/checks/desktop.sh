@@ -9,4 +9,11 @@ else
 fi
 check "Ghostty starts" at_most 30 "$ghostty" +version
 check "the terminal font is installed" test -f "$fonts/SFMono Regular Nerd Font Complete.otf"
+if [ "$(uname -s)" = Darwin ]; then
+  default_terminal() {
+    osascript -l JavaScript -e 'ObjC.import("CoreServices")
+      ObjC.unwrap(ObjC.castRefToObject($.LSCopyDefaultRoleHandlerForContentType($("public.unix-executable"), 0xFFFFFFFF)))'
+  }
+  check "Ghostty is the default terminal" test "$(default_terminal)" = com.mitchellh.ghostty
+fi
 exit $failed

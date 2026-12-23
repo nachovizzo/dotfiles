@@ -1,0 +1,16 @@
+#!/bin/sh
+# Ghostty as the default terminal, where there is a screen. Newer Ubuntus read ~/.config/xdg-terminals.list instead
+set -eu
+{{ if eq .chezmoi.os "darwin" }}
+# The same as Ghostty's menu, Make Ghostty the Default Terminal: it opens the scripts and commands in Finder
+osascript -l JavaScript -e '
+  ObjC.import("CoreServices")
+  const failed = $.LSSetDefaultRoleHandlerForContentType($("public.unix-executable"), 0xFFFFFFFF, $("com.mitchellh.ghostty"))
+  if (failed) throw new Error("default terminal: macOS refused, error " + failed)' >/dev/null
+{{ else }}
+key="org.gnome.desktop.default-applications.terminal exec"
+# shellcheck disable=SC2086 # a schema and its key
+if [ -x /snap/bin/ghostty ] && ! command -v xdg-terminal-exec >/dev/null && gsettings writable $key >/dev/null 2>&1; then
+  gsettings set $key /snap/bin/ghostty
+fi
+{{ end -}}

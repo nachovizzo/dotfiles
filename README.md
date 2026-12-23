@@ -7,11 +7,13 @@ screen. Managed with [chezmoi](https://www.chezmoi.io), and installed from nothi
 ## Install
 
 ```sh
+command -v curl >/dev/null || { sudo apt-get update && sudo apt-get install -y curl; }
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/nachovizzo/dotfiles/main/install.sh)"
 ```
 
-It needs `curl`, and `sudo` only when a system package is missing. Without `sudo` it says what to ask an admin for.
-Then log in again. A bare container has no `curl`: as root, `apt-get update && apt-get install -y curl` first.
+The first line installs `curl` where it is missing, as on a new Ubuntu desktop. macOS always has it. The install needs
+`sudo` only when a system package is missing. Without `sudo` it says what to ask an admin for. Then log in again. A bare
+container has no `sudo` either: as root, `apt-get update && apt-get install -y curl sudo` first.
 
 VS Code is the only thing to install by hand. Sign in to Settings Sync, and it is ready.
 

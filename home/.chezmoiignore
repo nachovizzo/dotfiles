@@ -2,6 +2,7 @@
 {{ if eq .chezmoi.os "darwin" }}
 .config/gdb
 .config/keyboard
+.config/xdg-terminals.list
 .pixi
 {{ else }}
 .Brewfile
