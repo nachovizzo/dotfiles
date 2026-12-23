@@ -1,5 +1,10 @@
 {{- /* Files that this system does not get. Everything else in home/ is installed. */ -}}
+{{ if not (stat (joinPath .chezmoi.homeDir ".config/chezmoi/key.txt")) }}
+.ssh
+.secrets
+{{ end }}
 {{ if eq .chezmoi.os "darwin" }}
+.secrets/claude.sh
 .config/gdb
 .config/keyboard
 .config/xdg-terminals.list

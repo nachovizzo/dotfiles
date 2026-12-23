@@ -29,7 +29,7 @@ export ZSH=$HOME/.oh-my-zsh ZSH_CUSTOM=$HOME/.config/zsh ZSH_CACHE_DIR=$HOME/.ca
 # Ubuntu's /etc/zsh/zshrc would load the completions a first time, oh-my-zsh does it
 skip_global_compinit=1
 
-# Passwords and keys
+# Passwords and keys. Some come encrypted with the dotfiles, and any other .sh file there stays on this machine
 for secret in "$HOME"/.secrets/*.sh; do [ -f "$secret" ] && . "$secret"; done
 unset secret
 

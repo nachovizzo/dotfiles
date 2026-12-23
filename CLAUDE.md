@@ -67,8 +67,8 @@ file, the README, the tests and CI stay out of it.
 - `test/verify.sh`: checks an installed machine, with every file in `test/checks/` at the same time.
 - `test/docker.sh` and `test/macos.sh`: a clean install, then `verify.sh`. CI runs both.
 - `home/dot_claude`: my Claude Code setup. `/dotfiles-add` adds a tool and tests it on every platform.
-- `.config/yadm/encrypt` and `.local/share/yadm/archive`: the old yadm secrets, not installed. To be moved to chezmoi's
-  encryption.
+- `home/.key.txt.age`: the age key of every encrypted file, behind a password. `install.sh` asks for it and puts the key
+  in `~/.config/chezmoi/key.txt`. Without that file `.chezmoiignore` skips the secrets, so tests and CI need no password.
 
 ## Working on this repo
 
@@ -77,6 +77,7 @@ file, the README, the tests and CI stay out of it.
 - When something broke and no check noticed, add one in `test/checks/`.
 - The repo is in `~/.local/share/dotfiles` on every machine, this Mac included. Edits there are not live until
   `chezmoi apply`: run it on the real home only when asked.
-- The repo is public: no server names, users or keys. They go in `~/.zshrc_local` or `~/.secrets`.
+- The repo is public: no server names, users or keys, unless encrypted (`chezmoi add --encrypt`). They go in
+  `~/.zshrc_local` or `~/.secrets`.
 - Never commit `pip.conf`, it contains credentials. Stage files by name, not whole folders.
 - Pending work is in the TODO list in `README.md`.

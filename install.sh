@@ -33,4 +33,15 @@ fi
 # A machine that has the dotfiles keeps its folder, which is in chezmoi's config
 [ -e "$HOME/.config/chezmoi/chezmoi.toml" ] || set -- --source "$HOME/.local/share/dotfiles"
 # The built-in git: a new Mac has a git that only opens a dialog to install the Command Line Tools
-exec chezmoi init --apply --use-builtin-git=true --branch "$branch" "$@" "$repo"
+chezmoi init --use-builtin-git=true --branch "$branch" "$@" "$repo"
+
+# The key that opens the encrypted files. It is in the repo, behind a password
+key=$HOME/.config/chezmoi/key.txt
+if [ ! -e "$key" ] && [ -t 0 ]; then
+  printf 'Install the SSH key and the other secrets too? It asks for their password [y/N] '
+  read -r answer
+  case $answer in
+  [yY]*) (umask 077 && chezmoi age decrypt --passphrase --output "$key" "$(chezmoi source-path)/.key.txt.age") ;;
+  esac
+fi
+exec chezmoi apply

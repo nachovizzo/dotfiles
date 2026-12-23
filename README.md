@@ -56,8 +56,22 @@ test/verify.sh nvim                  # only the checks, or some of them, on an i
 
 ## Claude Code
 
-Not part of the install, because it is over 300 MB. To get it: `curl -fsSL https://claude.ai/install.sh | bash`. Its
-`/dotfiles-add` command and [what it knows about me](home/dot_claude/CLAUDE.md) come with the dotfiles.
+Installed too, with its `/dotfiles-add` command and [what it knows about me](home/dot_claude/CLAUDE.md). It updates
+itself. On Linux it logs in with the token in the secrets, and on a Mac with the browser: with a token it has no
+claude.ai connectors and no Remote Control.
+
+## Secrets
+
+The SSH key and the tokens of Claude and GitHub are in this repo, encrypted with [age](https://age-encryption.org). The
+install asks for one password, once per machine. Without it, as in CI, everything else is installed. To add them later,
+install again.
+
+Every shell reads the `.sh` files in `~/.secrets`:
+
+- **One machine only**: just create `~/.secrets/NAME.sh`. It never leaves the machine.
+- **On every machine**: `chezmoi add --encrypt ~/.secrets/NAME.sh`, then commit it here.
+- **Change one of those**: `chezmoi edit --apply ~/.secrets/NAME.sh`. Claude's token, from `claude setup-token`,
+  lasts a year.
 
 ## TODO
 
@@ -67,7 +81,8 @@ Not part of the install, because it is over 300 MB. To get it: `curl -fsSL https
   - [ ] in it, add Trusted Publishing for the repo `nachovizzo/float-explorer` and the workflow `release.yml`
   - [ ] set the repo variable `MARKETPLACE=true` (`gh variable set MARKETPLACE -b true -R nachovizzo/float-explorer`)
         and tag a release
-- [ ] Secrets: move the old yadm archive to chezmoi's encryption. `gpg -d .local/share/yadm/archive | tar -t` lists it
+- [ ] Secrets: move what is still useful of the old yadm archive, which is only in git's history.
+      `git show 9a26f47^:.local/share/yadm/archive | gpg -d | tar -t` lists it
 - [ ] Shared accounts (robots): the install replaces `.profile`, `.zshrc` and the rest. Decide whether to keep the
       machine's own
 - [ ] Test the keyd configuration on a real Linux laptop. The install only brings the files to `~/.config/keyboard`, and

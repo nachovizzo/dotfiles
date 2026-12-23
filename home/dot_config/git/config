@@ -4,6 +4,12 @@
 [core]
 	editor = nvim
 	pager = delta
+	# Trusts a server the first time, without asking, and still refuses one whose key changed
+	sshCommand = ssh -o StrictHostKeyChecking=accept-new
+# For https, gh's login
+[credential "https://github.com"]
+	helper =
+	helper = !gh auth git-credential
 [init]
 	defaultBranch = main
 [push]
