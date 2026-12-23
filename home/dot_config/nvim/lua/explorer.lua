@@ -13,6 +13,23 @@ local function preview_after_license(ctx)
   vim.api.nvim_win_call(ctx.win, function() vim.fn.winrestview({ lnum = top, topline = top, col = 0 }) end)
 end
 
+-- The folder of the project has no row, as in Float Explorer: its name is the title, and its files are not indented
+local function without_root(item, picker)
+  local ret = Snacks.picker.format.file(item, picker)
+  for _, part in ipairs(ret) do
+    if part[2] == "SnacksPickerTree" then
+      part[1] = vim.fn.strcharpart(part[1], 2)
+      break
+    end
+  end
+  return ret
+end
+
+local function show_project(picker)
+  picker.title = vim.fs.basename(picker:cwd())
+  picker:update_titles()
+end
+
 -- Next to the preview, the tree is as wide as its longest name when the preview opens, or as the mouse left it. Neovim
 -- keeps global variables in capitals between sessions
 local fitted
@@ -20,7 +37,7 @@ local fitted
 local function names_width(picker)
   local width = 32
   for item in picker:iter() do
-    local depth, parent = 0, item.parent
+    local depth, parent = -1, item.parent
     while parent do
       depth, parent = depth + 1, parent.parent
     end
@@ -91,7 +108,8 @@ local mouse_keys = {
 }
 local list_keys = vim.tbl_extend("force", mouse_keys, {
   ["<2-LeftMouse>"] = "line_fit_or_confirm",
-  ["<Left>"] = "explorer_close", -- as h and l
+  ["h"] = "close_dir",
+  ["<Left>"] = "close_dir", -- as h and l
   ["<Right>"] = { { "leave_preview", "confirm" } },
   ["l"] = { { "leave_preview", "confirm" } },
   ["<CR>"] = { { "leave_preview", "confirm" } },
@@ -149,13 +167,21 @@ return {
     on_show = function(picker)
       fitted = nil
       float_preview(picker)
+      show_project(picker)
     end,
+    transform = function(item) return item.parent ~= nil end,
+    format = without_root,
     on_change = fit_when_loaded,
     hidden = true,
     ignored = true,
     preview = preview_after_license,
     icons = { tree = { middle = "│ " } }, -- only the last file of a folder has a branch
     actions = {
+      -- Not the folder of the project, which would hide everything
+      close_dir = function(picker, item)
+        local dir = item and (item.dir and item.open and item.file or vim.fs.dirname(item.file))
+        if dir and dir ~= picker:cwd() then picker:action("explorer_close") end
+      end,
       remember_preview = function(picker)
         picker:toggle("preview")
         if not picker.preview.main then vim.g.EXPLORER_PREVIEW = picker.layout:is_hidden("preview") and 0 or 1 end
