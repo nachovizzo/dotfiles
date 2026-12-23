@@ -14,7 +14,13 @@ if [ "$(uname -s)" = Darwin ]; then
     osascript -l JavaScript -e 'ObjC.import("CoreServices")
       ObjC.unwrap(ObjC.castRefToObject($.LSCopyDefaultRoleHandlerForContentType($("public.unix-executable"), 0xFFFFFFFF)))'
   }
-  check "Ghostty is the default terminal" test "$(default_terminal)" = com.mitchellh.ghostty
+  terminal=$(default_terminal)
+  # Since macOS 26 the system asks first, and in CI nobody answers
+  if [ "$terminal" != com.mitchellh.ghostty ] && [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 26 ]; then
+    echo "skip  Ghostty is the default terminal: macOS asks first, and still has $terminal"
+  else
+    check "Ghostty is the default terminal" test "$terminal" = com.mitchellh.ghostty
+  fi
   caps_lock_is_escape() { hidutil property --get UserKeyMapping | tr -d ' \n' | grep -q 'Dst=30064771113;HIDKeyboardModifierMappingSrc=30064771129'; }
   check "Caps Lock is Escape" caps_lock_is_escape
 fi

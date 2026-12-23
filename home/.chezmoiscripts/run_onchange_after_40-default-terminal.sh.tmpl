@@ -7,6 +7,9 @@ osascript -l JavaScript -e '
   ObjC.import("CoreServices")
   const failed = $.LSSetDefaultRoleHandlerForContentType($("public.unix-executable"), 0xFFFFFFFF, $("com.mitchellh.ghostty"))
   if (failed) throw new Error("default terminal: macOS refused, error " + failed)' >/dev/null
+if [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 26 ]; then
+  echo 'default terminal: if macOS asks about "Unix Executable File" documents, choose Use "Ghostty"'
+fi
 {{ else }}
 key="org.gnome.desktop.default-applications.terminal exec"
 # shellcheck disable=SC2086 # a schema and its key
