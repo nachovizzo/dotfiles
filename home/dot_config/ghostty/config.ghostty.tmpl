@@ -1,5 +1,8 @@
-# Light or dark as the system, and Neovim follows. For high contrast, dark:Xcode Dark hc
-theme = light:Xcode Light,dark:Xcode Dark
+# Light or dark as the system, and Neovim follows. Space l and Space d in Neovim switch the window
+theme = light:Xcode Light hc,dark:Xcode Dark hc
+# Visible after a switch too
+cursor-color = cell-foreground
+cursor-text = cell-background
 font-family = SFMono Nerd Font
 # Points are a third larger on Linux
 font-size = {{ if eq .chezmoi.os "darwin" }}15{{ else }}10{{ end }}

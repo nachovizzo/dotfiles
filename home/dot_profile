@@ -10,7 +10,7 @@ else
   export LC_ALL=C.UTF-8
 fi
 
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 export EDITOR=nvim
 export LESS="-R --mouse"
 export BAT_THEME=ansi # the terminal's colors, light or dark

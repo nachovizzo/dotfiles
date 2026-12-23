@@ -5,7 +5,6 @@ vim.pack.add(vim.tbl_map(function(name) return "https://github.com/" .. name end
   "nvim-mini/mini.icons",
   "nvim-mini/mini.tabline", -- the open buffers, at the top
   "lunacookies/vim-colors-xcode",
-  "lunacookies/vim-rust-syntax-ext", -- the rest of its colors in Rust
   "nachovizzo/committia.vim", -- the diff next to the commit message
   "christoomey/vim-tmux-navigator",
   "tpope/vim-surround",
@@ -14,7 +13,7 @@ vim.pack.add(vim.tbl_map(function(name) return "https://github.com/" .. name end
   "lambdalisue/vim-suda", -- :SudaWrite
 }))
 
--- The colors of Ghostty's Xcode themes. xcode is light or dark as the terminal's background
+-- The colors of Ghostty's Xcode hc themes. xcodehc is light or dark as the terminal's background
 vim.api.nvim_create_autocmd("ColorScheme", {
   pattern = "xcode*",
   callback = function()
@@ -30,28 +29,13 @@ vim.api.nvim_create_autocmd("ColorScheme", {
       ["@lsp.typemod.method.declaration"] = "FunctionDef",
       ["@lsp.typemod.class.declaration"] = "Typedef",
       ["@variable"] = "Normal",
-      -- Rust as in the pictures of the theme, which are older than its rules
-      rsUserIdent = "Normal",
-      rsUserMethod = "LocalFunc",
-      rsUserFunc = "LibraryFunc",
       NormalFloat = "Pmenu",
     }) do
       vim.api.nvim_set_hl(0, group, { link = link })
     end
   end,
 })
-vim.cmd.colorscheme("xcode")
--- High contrast when the terminal's background is the one of Xcode Dark hc. Neovim asks for it at each change, and this
--- once more at the start, when its own answer came before this
-vim.api.nvim_create_autocmd("TermResponse", {
-  nested = true,
-  callback = function(event)
-    local background = event.data.sequence:match("^\27%]11;rgb:([%x/]+)")
-    local theme = background == "1f1f/1f1f/2424" and "xcodehc" or "xcode"
-    if background and vim.g.colors_name ~= theme then vim.cmd.colorscheme(theme) end
-  end,
-})
-vim.api.nvim_ui_send("\27]11;?\7")
+vim.cmd.colorscheme("xcodehc")
 require("mini.icons").setup()
 require("mini.tabline").setup()
 

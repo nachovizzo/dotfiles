@@ -64,5 +64,19 @@ map(nx, "<leader>o", "<C-o>")
 
 map(nx, "<leader>e", "<Cmd>e $MYVIMRC<CR>")
 map("n", "<leader>r", "<Cmd>restart<CR>")
-map("n", "<leader>d", "<Cmd>set background=dark<CR>")
-map("n", "<leader>l", "<Cmd>set background=light<CR>")
+
+-- Dark or light, and the terminal too: it gets the theme's colors, also over SSH, until its window closes
+local function switch_to(background)
+  vim.o.background = background
+  local normal = vim.api.nvim_get_hl(0, { name = "Normal" })
+  local colors = ("\27]10;#%06x\7\27]11;#%06x\7"):format(normal.fg, normal.bg)
+  for i = 0, 15 do
+    colors = colors .. ("\27]4;%d;%s\7"):format(i, vim.g["terminal_color_" .. i])
+  end
+  if vim.env.TMUX then -- through tmux to the terminal, which then tells tmux its new colors
+    colors = "\27Ptmux;" .. (colors .. "\27]10;?\7\27]11;?\7"):gsub("\27", "\27\27") .. "\27\\"
+  end
+  vim.api.nvim_ui_send(colors)
+end
+map("n", "<leader>d", function() switch_to("dark") end)
+map("n", "<leader>l", function() switch_to("light") end)
