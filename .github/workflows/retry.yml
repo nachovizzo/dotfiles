@@ -1,0 +1,23 @@
+# GitHub cancels a job that got no machine in 15 minutes, which is common for Macs, and CI then counts as failed. This
+# starts those jobs again, up to 5 times. Not when a job really failed
+name: Retry
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 6
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: ${{ github.event.workflow_run.id }}
+    steps:
+      - run: |
+          failed=$(gh run view "$RUN" --json jobs -q '[.jobs[] | select(.conclusion == "failure") | .name] | join(", ")')
+          if [ -n "$failed" ]; then echo "Really failed: $failed"; else gh run rerun "$RUN" --failed; fi
