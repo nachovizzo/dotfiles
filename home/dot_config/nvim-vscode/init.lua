@@ -33,7 +33,6 @@ for _, key in ipairs({ "j", "k" }) do
 end
 vim.keymap.set("n", "<Down>", "j", { remap = true })
 vim.keymap.set("n", "<Up>", "k", { remap = true })
-vim.keymap.set("n", "*", "*zz", { remap = true })
 
 -- Files
 map("<C-s>", "workbench.action.files.save")
