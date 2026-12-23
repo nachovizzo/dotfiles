@@ -30,6 +30,14 @@ vim.api.nvim_create_autocmd("ColorScheme", {
       ["@lsp.typemod.class.declaration"] = "Typedef",
       ["@variable"] = "Normal",
       NormalFloat = "Pmenu",
+      -- The explorer and the searches look like the editor. The theme's gray for hidden files is too dark to read
+      SnacksPicker = "Normal",
+      SnacksPickerBorder = "Comment",
+      SnacksPickerPathHidden = "Comment",
+      SnacksPickerPathIgnored = "Comment",
+      SnacksPickerDir = "Comment",
+      SnacksPickerTotals = "Comment",
+      SnacksPickerGitStatusUntracked = "Comment",
     }) do
       vim.api.nvim_set_hl(0, group, { link = link })
     end
@@ -39,6 +47,7 @@ vim.cmd.colorscheme("xcodehc")
 require("mini.icons").setup()
 require("mini.tabline").setup()
 
+local explorer = require("explorer")
 local up_and_down = { ["<C-j>"] = { "list_down", mode = { "i", "n" } }, ["<C-k>"] = { "list_up", mode = { "i", "n" } } }
 require("snacks").setup({
   picker = {
@@ -46,7 +55,7 @@ require("snacks").setup({
     sources = {
       -- rg and not fd, because it leaves out what is in ~/.rgignore
       files = { cmd = "rg", layout = { preset = "vertical", hidden = { "preview" }, layout = { width = 0.8 } } },
-      explorer = { auto_close = true, hidden = true, ignored = true },
+      explorer = explorer.source,
     },
   },
   explorer = {},
@@ -74,7 +83,7 @@ map("n", "<leader>a", function() Snacks.picker.grep_word({ focus = "list" }) end
 map("n", "<leader>Ag", function() Snacks.picker.grep() end)
 map("n", "<leader>m", function() Snacks.explorer() end)
 map("n", "<leader>b", function() Snacks.picker.buffers({ focus = "list", layout = "sidebar" }) end)
-map("n", "<leader><Space>", function() Snacks.explorer({ layout = "default" }) end)
+map("n", "<leader><Space>", function() Snacks.explorer({ layout = explorer.popup }) end)
 
 map("n", "Z", function() Snacks.zen() end)
 -- Also without tmux's other panes and its bar

@@ -26,6 +26,31 @@ has_its_keys() {
     assert(vim.fn.maparg(key, "n") ~= "", key .. " does nothing")
   end'
 }
+explores() { # in the editor's colors, and P shows the file without its license, wider than the tree
+  mkdir "$work/explorer" && cd "$work/explorer" || return
+  printf '// Copyright\n//\n//\n//\n//\n// MIT License\nint x;\n' >a.cpp
+  in_nvim a.cpp 'local function background(group) return vim.api.nvim_get_hl(0, { name = group, link = false }).bg end
+    type_keys("<Space><Space>")
+    local explorer
+    wait("file in the explorer", function()
+      explorer = Snacks.picker.get({ source = "explorer" })[1]
+      local item = explorer and explorer:current()
+      return item and item.file:find("a.cpp")
+    end)
+    assert(background("SnacksPickerList") == background("Normal"), "it has another background")
+    assert(not explorer.preview.win:valid(), "it opens with the preview")
+    for _, key in ipairs({ "<Left>", "<Down>", "<Up>", "<Right>" }) do
+      local map = vim.api.nvim_buf_call(explorer.list.win.buf, function() return vim.fn.maparg(key, "n", false, true) end)
+      assert(map.buffer == 1, key .. " does nothing")
+    end
+    explorer:action("toggle_preview")
+    wait("preview after the license", function()
+      return explorer.preview.win:valid() and vim.fn.line("w0", explorer.preview.win.win) == 7
+    end)
+    local tree, preview = explorer.list.win.win, explorer.preview.win.win
+    local width = vim.api.nvim_win_get_width
+    assert(width(tree) < width(preview), "the tree is as wide as the preview")'
+}
 knows_cpp() { # the system's headers too, in a new CMake project
   mkdir "$work/cpp" && cd "$work/cpp" || return
   printf 'cmake_minimum_required(VERSION 3.16)\nproject(p CXX)\nadd_executable(p main.cpp)\n' >CMakeLists.txt
@@ -74,6 +99,7 @@ LUA
 check "nvim starts without output" quiet nvim --headless +qa
 check "its plugins are at the locked revisions" quiet plugins_are_locked
 check "its keys are there" quiet has_its_keys
+check "the explorer: colors, preview without the license" quiet explores
 check "C++: no errors, go to definition, formatting" quiet knows_cpp
 check "Python: problems, formatting, sorted imports" knows_python
 check "it completes while typing" quiet completes
