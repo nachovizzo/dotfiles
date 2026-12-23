@@ -66,7 +66,8 @@ file, the README, the tests and CI stay out of it.
 - `home/.chezmoiscripts/`: the install steps, in the order of their numbers. Each runs again when its content changes.
 - `test/verify.sh`: checks an installed machine, with every file in `test/checks/` at the same time.
 - `test/docker.sh` and `test/macos.sh`: a clean install, then `verify.sh`. CI runs both.
-- `home/dot_claude`: my Claude Code setup. `/dotfiles-add` adds a tool and tests it on every platform.
+- `home/dot_claude`: my Claude Code setup. `/dotfiles-add` adds a tool and tests it on every platform,
+  and `/dotfiles-secret` adds an encrypted secret.
 - `home/.key.txt.age`: the age key of every encrypted file, behind a password. `install.sh` asks for it and puts the key
   in `~/.config/chezmoi/key.txt`. Without that file `.chezmoiignore` skips the secrets, so tests and CI need no password.
 
