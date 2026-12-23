@@ -61,6 +61,7 @@ Not part of the install, because it is over 300 MB. To get it: `curl -fsSL https
 
 ## TODO
 
+- [ ] Delete `home/.chezmoiscripts/run_after_99-rename-repo.sh.tmpl` once every machine has run `chezmoi update`
 - [ ] Try both systems on a real screen, in virtual machines. CI covers the rest. To look at there:
   - [ ] a new Mac without Homebrew or the Command Line Tools. CI's Macs have both
   - [ ] logging in from the desktop, the clipboard, and the font and icons in Ghostty, Neovim and VS Code

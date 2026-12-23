@@ -30,5 +30,7 @@ if [ -n "$source_dir" ]; then
   # Not chezmoi init: it would run git init in a folder that is not a clone, which may be read-only
   exec chezmoi apply --init --source "$source_dir"
 fi
+# A machine that has the dotfiles keeps its folder, which is in chezmoi's config
+[ -e "$HOME/.config/chezmoi/chezmoi.toml" ] || set -- --source "$HOME/.local/share/dotfiles"
 # The built-in git: a new Mac has a git that only opens a dialog to install the Command Line Tools
-exec chezmoi init --apply --use-builtin-git=true --branch "$branch" "$repo"
+exec chezmoi init --apply --use-builtin-git=true --branch "$branch" "$@" "$repo"
