@@ -1,16 +1,20 @@
 # Light or dark as the system, and Neovim follows. Space l and Space d in Neovim switch the window
 theme = light:Xcode Light hc,dark:Xcode Dark hc
+
 # Visible after a switch too
 cursor-color = cell-foreground
 cursor-text = cell-background
-font-family = SFMono Nerd Font
-# Points are a third larger on Linux
-font-size = {{ if eq .chezmoi.os "darwin" }}15{{ else }}10{{ end }}
-window-padding-x = 10
-window-padding-y = 10
-# The colors of Neovim reach the edges of the window
-window-padding-color = extend
 cursor-style-blink = false
+
+# The colors of Neovim reach the edges of the window. Some tweaks are made so tmux bottom bar
+# displays properly
+window-padding-x = 10
+window-padding-y = 0
+window-padding-color = extend
+
+# Font configuration
+font-family = SFMono Nerd Font
+font-size = {{ if eq .chezmoi.os "darwin" }}15{{ else }}10{{ end }}
 
 # Selecting text copies it. On Linux also for the middle mouse button
 copy-on-select = both
