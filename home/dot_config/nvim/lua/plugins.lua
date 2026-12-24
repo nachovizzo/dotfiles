@@ -1,7 +1,7 @@
 -- The plugins, at the revisions in nvim-pack-lock.json. To update them: :lua vim.pack.update(), read the changes, :write
 -- to accept them, and then chezmoi re-add ~/.config/nvim/nvim-pack-lock.json
 vim.pack.add(vim.tbl_map(function(name) return "https://github.com/" .. name end, {
-  "folke/snacks.nvim", -- search, explorer, start screen and zen mode
+  "folke/snacks.nvim", -- search, explorer and start screen
   "nvim-mini/mini.diff", -- the lines that changed since the last commit
   "nvim-mini/mini.icons",
   "nvim-mini/mini.tabline", -- the open buffers, at the top
@@ -30,6 +30,21 @@ vim.api.nvim_create_autocmd("ColorScheme", {
       ["@lsp.typemod.method.declaration"] = "FunctionDef",
       ["@lsp.typemod.class.declaration"] = "Typedef",
       ["@variable"] = "Normal",
+      -- Shell scripts have no language server. In the colors of VS Code, with after/syntax/sh.vim
+      shStatement = "LibraryFunc",
+      shCommand = "LibraryFunc",
+      shOption = "LibraryFunc",
+      shLoop = "Statement",
+      shFunctionOne = "FunctionDef",
+      shDeref = "Special",
+      shCmdSubRegion = "Normal",
+      shQuote = "String",
+      shTestOpr = "Operator",
+      shRange = "Normal",
+      zshCommands = "LibraryFunc",
+      zshSwitches = "LibraryFunc",
+      zshDereferencing = "Special",
+      zshVariableDef = "Special",
       NormalFloat = "Pmenu",
       -- The explorer and the searches look like the editor. The theme's gray for hidden files is too dark to read
       SnacksPicker = "Normal",
@@ -81,14 +96,6 @@ require("snacks").setup({
     },
   },
   explorer = {},
-  zen = {
-    center = false,
-    win = {
-      width = function() return vim.o.columns end, -- 0 would add a label
-      backdrop = false,
-      wo = { number = false, statuscolumn = "" },
-    },
-  },
   dashboard = {
     preset = {
       keys = {
@@ -112,18 +119,6 @@ map("n", "<leader>a", function() Snacks.picker.grep_word({ focus = "list" }) end
 map("n", "<leader>Ag", function() Snacks.picker.grep() end)
 map("n", "<leader>m", function() Snacks.explorer() end)
 map("n", "<leader>b", function() Snacks.picker.buffers({ focus = "list", layout = "sidebar" }) end)
-map("n", "<leader><Space>", function() Snacks.explorer({ auto_close = true, layout = explorer.popup }) end)
+map("n", "<leader><Space>", function() Snacks.explorer({ auto_close = true, jump = { close = true }, layout = explorer.popup }) end)
 
--- Only the text, without its problems. With tmux, also without its other panes and its bar
-local function zen(tmux)
-  local function show(on)
-    vim.o.ruler = on
-    if tmux and vim.env.TMUX then
-      vim.system({ "tmux", "resize-pane", "-Z", ";", "set", "status", on and "on" or "off" })
-    end
-  end
-  -- Instead of the default toggles, which dim the text away from the cursor. In setup, they would be added to those
-  Snacks.zen({ toggles = { diagnostics = false }, on_open = function() show(false) end, on_close = function() show(true) end })
-end
-map("n", "Z", function() zen(false) end)
-map("n", "<leader>z", function() zen(true) end)
+require("zen")

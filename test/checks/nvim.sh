@@ -71,7 +71,14 @@ explores() { # in the editor's colors, and P shows the file without its license,
     wait("preview of the sidebar", function() return explorer.preview.win:valid() end)
     explorer:action({ "leave_preview", "confirm" })
     vim.wait(500)
-    assert(not explorer.closed and not explorer.preview.win:valid(), "opening a file closes the sidebar, or leaves its preview")'
+    assert(not explorer.closed and not explorer.preview.win:valid(), "opening a file closes the sidebar, or leaves its preview")
+    explorer:close()
+    type_keys("Z")
+    reopen("<Space><Space>")
+    explorer:action("confirm")
+    wait("closed explorer after opening a file in zen mode", function() return explorer.closed end)
+    reopen("<Space>m")
+    assert(vim.o.showtabline == 0, "the sidebar ends zen mode")'
 }
 knows_cpp() { # the system's headers too, in a new CMake project
   mkdir "$work/cpp" && cd "$work/cpp" || return
