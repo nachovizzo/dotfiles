@@ -37,6 +37,7 @@ vim.api.nvim_create_autocmd("ColorScheme", {
       SnacksPickerPathHidden = "Comment",
       SnacksPickerPathIgnored = "Comment",
       SnacksPickerDir = "Comment",
+      SnacksPickerDirectory = "MiniIconsAzure", -- as the icons of folders
       SnacksPickerTotals = "Comment",
     }) do
       vim.api.nvim_set_hl(0, group, { link = link })
@@ -49,22 +50,23 @@ vim.api.nvim_create_autocmd("ColorScheme", {
     for kind, color in pairs({ Add = "Special", Change = "Signify", Delete = "ErrorMsg" }) do
       vim.api.nvim_set_hl(0, "MiniDiffSign" .. kind, { link = color })
     end
-    -- The current tab is part of the editor, and the others of the bar
+    -- The current tab is part of the editor, and the others of the bar, in gray
+    local bar = vim.api.nvim_get_hl(0, { name = "TabLineFill", link = false })
+    local gray = vim.api.nvim_get_hl(0, { name = "Comment", link = false }).fg
+    vim.api.nvim_set_hl(0, "TabSide", { fg = vim.api.nvim_get_hl(0, { name = "Normal" }).bg, bg = bar.bg })
     for _, kind in ipairs({ "", "Modified" }) do
       vim.api.nvim_set_hl(0, "MiniTabline" .. kind .. "Current", { link = "Normal" })
       vim.api.nvim_set_hl(0, "MiniTabline" .. kind .. "Visible", { link = "Normal" })
+      vim.api.nvim_set_hl(0, "MiniTabline" .. kind .. "Hidden", { fg = gray, bg = bar.bg })
     end
     vim.api.nvim_set_hl(0, "MiniTablineFill", { link = "TabLineFill" })
     -- The bar with the file name, at the bottom, has the color of the one with the tabs
-    local bar = vim.api.nvim_get_hl(0, { name = "TabLineFill", link = false })
     vim.api.nvim_set_hl(0, "StatusLine", { fg = vim.api.nvim_get_hl(0, { name = "Normal" }).fg, bg = bar.bg })
   end,
 })
 vim.cmd.colorscheme("xcodehc")
 require("mini.icons").setup()
-require("mini.tabline").setup({
-  format = function(buf, label) return MiniTabline.default_format(buf, label) .. (vim.bo[buf].modified and "● " or "") end,
-})
+require("tabs")
 require("changes")
 
 local explorer = require("explorer")
@@ -112,7 +114,7 @@ map("n", "<leader>m", function() Snacks.explorer() end)
 map("n", "<leader>b", function() Snacks.picker.buffers({ focus = "list", layout = "sidebar" }) end)
 map("n", "<leader><Space>", function() Snacks.explorer({ auto_close = true, layout = explorer.popup }) end)
 
--- Only the text. With tmux, also without its other panes and its bar
+-- Only the text, without its problems. With tmux, also without its other panes and its bar
 local function zen(tmux)
   local function show(on)
     vim.o.ruler = on
@@ -120,8 +122,8 @@ local function zen(tmux)
       vim.system({ "tmux", "resize-pane", "-Z", ";", "set", "status", on and "on" or "off" })
     end
   end
-  -- The default toggles dim the text away from the cursor. In setup, an empty list would not remove them
-  Snacks.zen({ toggles = {}, on_open = function() show(false) end, on_close = function() show(true) end })
+  -- Instead of the default toggles, which dim the text away from the cursor. In setup, they would be added to those
+  Snacks.zen({ toggles = { diagnostics = false }, on_open = function() show(false) end, on_close = function() show(true) end })
 end
 map("n", "Z", function() zen(false) end)
 map("n", "<leader>z", function() zen(true) end)

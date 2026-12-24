@@ -22,6 +22,9 @@ local ON = [[
   const mark = style(
     rule(`${line} > .selected-text:not(&, .bottom-left-radius)`, wide),
     rule(`${line}:has(> &) > .selected-text`, wide),
+    // The ruler is behind the selection, and not on top. isolation keeps it above the background
+    rule('.monaco-editor .lines-content:not(&)', 'isolation: isolate;'),
+    rule('.monaco-editor .view-ruler:not(&)', 'z-index: -1;'),
     // No round corners: VS Code makes them for lines that end with the text
     rule(`${line} > .selected-text:not(&)`, 'border-radius: 0 !important;'),
     rule(`${line} > .cslr.monaco-editor-background:not(&)`, 'display: none;'),

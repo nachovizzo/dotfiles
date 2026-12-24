@@ -13,6 +13,33 @@ local function preview_after_license(ctx)
   vim.api.nvim_win_call(ctx.win, function() vim.fn.winrestview({ lnum = top, topline = top, col = 0 }) end)
 end
 
+-- Snacks puts capitals first. This is its Tree:walk with the order of Float Explorer
+local Tree = require("snacks.explorer.tree")
+local function sort_key(name)
+  return (name:lower():gsub("[ _-]", { [" "] = "\1", ["_"] = "\2", ["-"] = "\3" }))
+end
+function Tree:walk(node, fn, opts)
+  local abort = fn(node)
+  if abort ~= nil then return abort end
+  local children = vim.tbl_values(node.children)
+  table.sort(children, function(a, b)
+    if a.dir ~= b.dir then return a.dir end
+    local x, y = sort_key(a.name), sort_key(b.name)
+    if x ~= y then return x < y end
+    return a.name < b.name
+  end)
+  for i, child in ipairs(children) do
+    child.last = i == #children
+    if child.dir and (child.open or (opts and opts.all)) then
+      abort = self:walk(child, fn, opts)
+    else
+      abort = fn(child)
+    end
+    if abort then return true end
+  end
+  return false
+end
+
 -- The folder of the project has no row, as in Float Explorer: its name is the title, and its files are not indented
 local function without_root(item, picker)
   local ret = Snacks.picker.format.file(item, picker)
@@ -20,6 +47,16 @@ local function without_root(item, picker)
     if part[2] == "SnacksPickerTree" then
       part[1] = vim.fn.strcharpart(part[1], 2)
       break
+    end
+  end
+  -- mini.icons only knows the names of folders in lower case
+  if item.dir and not item.open then
+    local icon, color = MiniIcons.get("directory", vim.fs.basename(item.file):lower())
+    for _, part in ipairs(ret) do
+      if part.virtual then
+        part[1], part[2] = Snacks.picker.util.align(icon, 2), color
+        break
+      end
     end
   end
   return ret
@@ -158,8 +195,9 @@ local sidebar = {
     border = "none",
     {
       box = "vertical",
-      border = "top",
-      title = "{title}",
+      border = { "", " ", "", "", "", "", "", "" }, -- only the title, without a line
+      title = " {title}",
+      title_pos = "left",
       { win = "input", height = 1, border = "bottom" },
       { win = "list", border = "none" },
     },
@@ -195,7 +233,10 @@ return {
       float_preview(picker)
       show_project(picker)
     end,
-    transform = function(item) return item.parent ~= nil end,
+    transform = function(item)
+      item.hidden, item.ignored = nil, nil -- in the same colors as the others
+      return item.parent ~= nil
+    end,
     format = without_root,
     on_change = fit_when_loaded,
     hidden = true,

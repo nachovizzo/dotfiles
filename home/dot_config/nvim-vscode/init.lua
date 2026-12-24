@@ -13,6 +13,7 @@ vim.o.cmdheight = 2 -- the extension's default. With less, messages ask to press
 require("bottom_cmdline")
 require("full_selection")
 require("undo")
+require("zen")
 
 local function map(lhs, ...) -- a key to one or more of VS Code's commands
   local commands = { ... }
@@ -82,5 +83,6 @@ map("g]", "editor.action.marker.next")
 map("<leader>g]", "editor.action.marker.next")
 map("<leader>R", "editor.action.rename")
 map("<leader>cf", "editor.action.quickFix")
+vim.keymap.set("n", "<leader>ct", require("zen").problems) -- shows or hides the problems
 map("<leader>f", "editor.action.formatDocument")
 vim.keymap.set("x", "<leader>f", function() vscode.action("editor.action.formatSelection") end)

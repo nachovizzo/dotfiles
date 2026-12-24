@@ -59,7 +59,7 @@ vim.diagnostic.config({ severity_sort = true, signs = false })
 autocmd("CursorHold", {
   callback = function()
     if supports("documentHighlight") then vim.lsp.buf.document_highlight() end
-    if not float() then vim.diagnostic.open_float({ scope = "cursor", focusable = false }) end
+    if vim.diagnostic.is_enabled() and not float() then vim.diagnostic.open_float({ scope = "cursor", focusable = false }) end
   end,
 })
 autocmd({ "CursorMoved", "InsertEnter" }, { callback = function() vim.lsp.buf.clear_references() end })
