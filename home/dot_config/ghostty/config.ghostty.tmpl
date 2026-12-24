@@ -12,6 +12,10 @@ window-padding-x = 15
 window-padding-y = 0
 window-padding-color = extend
 
+# Only the file name in the title bar, without the icon of a folder
+macos-titlebar-proxy-icon = hidden
+macos-titlebar-style = tabs
+
 # Font configuration
 font-family = SFMono Nerd Font
 font-size = {{ if eq .chezmoi.os "darwin" }}14{{ else }}10{{ end }}
