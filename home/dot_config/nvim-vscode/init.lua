@@ -53,7 +53,7 @@ vim.keymap.set("n", "<leader>r", function() vscode.action("workbench.action.relo
 map("<leader><Space>", "floatExplorer.toggle")
 map("<leader>m", "floatExplorer.toggleSide")
 map("<leader>B", "workbench.action.showAllEditors")
-vim.keymap.set("n", "<leader>b", function() require("left_side").toggle() end)
+map("<leader>b", "workbench.action.toggleActivityBarVisibility")
 map("Z", "workbench.action.toggleZenMode")
 map("<leader>z", "workbench.action.toggleZenMode")
 map("<leader>h", "workbench.action.focusLeftGroup")

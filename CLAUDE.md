@@ -55,8 +55,7 @@ file, the README, the tests and CI stay out of it.
 - Installed by hand on each computer. Settings Sync brings the settings, keybindings, snippets and extensions, so none of
   them is tracked here.
 - `home/dot_config/nvim-vscode` is the Neovim config used inside VS Code. It shares
-  `lua/options.lua` and `lua/keys.lua` with `home/dot_config/nvim`, so check both when changing those. The keybindings in
-  VS Code call `left_side`, so that name has to stay.
+  `lua/options.lua` and `lua/keys.lua` with `home/dot_config/nvim`, so check both when changing those.
 - Float Explorer, which also has the Xcode theme, is in [its own repo](https://github.com/nachovizzo/float-explorer) and
   on the Marketplace.
 
