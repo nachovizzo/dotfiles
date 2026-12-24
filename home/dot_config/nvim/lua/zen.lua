@@ -13,6 +13,7 @@ end
 local function toggle(with_tmux) -- with tmux, also without its other panes and its bar
   on = not on
   vim.o.showtabline, vim.o.ruler = on and 0 or 2, not on
+  require("bar").update()
   vim.tbl_map(show_numbers, vim.api.nvim_list_wins())
   if on then problems = vim.diagnostic.is_enabled() end
   vim.diagnostic.enable(not on and problems)
