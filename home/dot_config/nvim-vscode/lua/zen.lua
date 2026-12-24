@@ -1,6 +1,6 @@
--- Zen mode shows the code and nothing else: the title bar is empty, and it and the box around the text have the color of
--- the editor. It also hides the problems: no wavy lines, faded or crossed out code, light bulbs or messages.
--- problems() shows or hides them, in zen mode or not.
+-- Zen mode shows the code and the name of the file: the rest of the title bar is hidden, and it and the box around the
+-- text have the color of the editor. It also hides the problems: no wavy lines, faded or crossed out code, light bulbs or
+-- messages. problems() shows or hides them, in zen mode or not.
 --
 -- VS Code can only do this in its settings, for all windows, and the compact layout makes the text jump. So this uses
 -- the same trick as full_selection.lua: CSS nested in a decoration. The language servers do not notice.
@@ -18,6 +18,7 @@ local CODE = [[
       zen('', plain),
       zen(' :is(.part.titlebar, .part.editor, .part.editor > .content)', plain),
       zen(' .part.titlebar > .titlebar-container', 'visibility: hidden !important;'),
+      zen(' .part.titlebar .window-title', 'visibility: visible !important;'),
     ].join(' '),
   });
   const css = [
