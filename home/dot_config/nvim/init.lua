@@ -13,6 +13,11 @@ vim.o.splitbelow = true
 vim.o.splitright = true
 vim.o.updatetime = 300 -- until the cursor counts as held
 
+-- No bar at the bottom, as in VS Code: the row of the command line shows the problems, the position and the language, in
+-- the color of the editor
+vim.o.laststatus = 0
+vim.o.rulerformat = "%50(%=%{%v:lua.vim.diagnostic.status()%}%#Comment#  Ln %l, Col %c  %{&filetype}%)"
+
 -- The window's title is the file, also while the explorer or a search is open
 vim.o.title = true
 vim.o.titlestring = "nvim"

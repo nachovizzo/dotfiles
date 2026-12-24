@@ -75,7 +75,7 @@ vim.api.nvim_create_autocmd("ColorScheme", {
       vim.api.nvim_set_hl(0, "MiniTabline" .. kind .. "Hidden", { fg = gray, bg = bar.bg })
     end
     vim.api.nvim_set_hl(0, "MiniTablineFill", { link = "TabLineFill" })
-    -- The bar with the file name, at the bottom, has the color of the one with the tabs
+    -- The bar between a window and the one below it has the color of the one with the tabs
     vim.api.nvim_set_hl(0, "StatusLine", { fg = vim.api.nvim_get_hl(0, { name = "Normal" }).fg, bg = bar.bg })
   end,
 })
