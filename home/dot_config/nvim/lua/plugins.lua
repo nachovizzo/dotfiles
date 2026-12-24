@@ -50,21 +50,21 @@ vim.api.nvim_create_autocmd("ColorScheme", {
       vim.api.nvim_set_hl(0, "MiniDiffSign" .. kind, { link = color })
     end
     -- The current tab is part of the editor, and the others of the bar
-    local current = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
-    current.bold = true
     for _, kind in ipairs({ "", "Modified" }) do
-      vim.api.nvim_set_hl(0, "MiniTabline" .. kind .. "Current", current)
+      vim.api.nvim_set_hl(0, "MiniTabline" .. kind .. "Current", { link = "Normal" })
       vim.api.nvim_set_hl(0, "MiniTabline" .. kind .. "Visible", { link = "Normal" })
     end
     vim.api.nvim_set_hl(0, "MiniTablineFill", { link = "TabLineFill" })
     -- The bar with the file name, at the bottom, has the color of the one with the tabs
     local bar = vim.api.nvim_get_hl(0, { name = "TabLineFill", link = false })
-    vim.api.nvim_set_hl(0, "StatusLine", { fg = current.fg, bg = bar.bg })
+    vim.api.nvim_set_hl(0, "StatusLine", { fg = vim.api.nvim_get_hl(0, { name = "Normal" }).fg, bg = bar.bg })
   end,
 })
 vim.cmd.colorscheme("xcodehc")
 require("mini.icons").setup()
-require("tabs")
+require("mini.tabline").setup({
+  format = function(buf, label) return MiniTabline.default_format(buf, label) .. (vim.bo[buf].modified and "● " or "") end,
+})
 require("changes")
 
 local explorer = require("explorer")

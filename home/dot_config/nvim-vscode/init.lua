@@ -11,7 +11,6 @@ vim.opt.runtimepath:append(vim.fs.dirname(vim.fn.stdpath("data")) .. "/nvim/site
 vim.o.cmdheight = 2 -- the extension's default. With less, messages ask to press Enter
 
 require("bottom_cmdline")
-require("tabs")
 require("full_selection")
 require("undo")
 

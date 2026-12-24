@@ -3,8 +3,9 @@
 -- To go back to VS Code's own look, remove the line that loads this file in init.vim. The command
 -- :FullSelection turns it off and on until the next reload, to compare both.
 --
--- VS Code has no setting for it, so this uses the same trick as tabs.lua: CSS nested in a decoration. In a
--- selection made with v, the last line must still end at the cursor, so lines to widen are told apart by:
+-- VS Code has no setting for it, but does not check the CSS of a text decoration, so this nests rules for the
+-- selection in one. The :not(&) lets them apply outside of the decoration, and the #id makes them win over VS Code's
+-- own. In a selection made with v, the last line must still end at the cursor, so lines to widen are told apart by:
 --   * the rounded corner that VS Code gives to the last line. It is immediate, but VS Code sometimes rounds
 --     other lines too
 --   * an invisible decoration over all lines but the last, which comes a moment later
