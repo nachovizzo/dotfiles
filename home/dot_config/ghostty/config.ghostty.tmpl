@@ -14,7 +14,11 @@ window-padding-color = extend
 
 # Font configuration
 font-family = SFMono Nerd Font
-font-size = {{ if eq .chezmoi.os "darwin" }}15{{ else }}10{{ end }}
+font-size = {{ if eq .chezmoi.os "darwin" }}14{{ else }}10{{ end }}
+
+# Adjust height to make it look more VSCode like
+adjust-cell-height = 25%
+adjust-cursor-height = 25%
 
 # Selecting text copies it. On Linux also for the middle mouse button
 copy-on-select = both
