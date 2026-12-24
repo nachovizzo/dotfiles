@@ -115,7 +115,7 @@ return setmetatable({ call = record, action = record }, { __index = function() r
 LUA
   NVIM_APPNAME=nvim-vscode at_most 20 nvim --headless --cmd "let g:vscode = 1 | set rtp^=$work/stub | lua vim.g.vscode_channel, vim.rpcnotify = 1, function() end" "$work/x" \
     +'lua vim.api.nvim_feedkeys(vim.keycode("<Space>w"), "mx", false)
-      if called ~= "workbench.action.files.save" or vim.fn.maparg("ys", "n") == "" or not require("left_side").toggle then vim.cmd.cquit() end' +qa!
+      if called ~= "workbench.action.files.save" or vim.fn.maparg("ys", "n") == "" or not require("zen").problems then vim.cmd.cquit() end' +qa!
 }
 
 check "nvim starts without output" quiet nvim --headless +qa
