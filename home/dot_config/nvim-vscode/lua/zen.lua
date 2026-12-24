@@ -18,7 +18,10 @@ local CODE = [[
       zen('', plain),
       zen(' :is(.part.titlebar, .part.editor, .part.editor > .content)', plain),
       zen(' .part.titlebar > .titlebar-container', 'visibility: hidden !important;'),
-      zen(' .part.titlebar .window-title', 'visibility: visible !important;'),
+      zen(' .part.titlebar .window-title', 'visibility: visible !important; color: var(--vscode-titleBar-inactiveForeground) !important;'),
+      // A softer shadow when the text goes on under the title, as wide as the window
+      zen(' .part.editor .scroll-decoration', 'box-shadow: none !important;'),
+      zen(':has(.part.editor .scroll-decoration) .part.titlebar', 'overflow: visible !important; &::after { content: ""; position: absolute; top: 100%; left: 0; right: 0; height: 10px; z-index: 10; pointer-events: none; background: linear-gradient(rgb(0 0 0 / 15%), transparent); }'),
     ].join(' '),
   });
   const css = [
