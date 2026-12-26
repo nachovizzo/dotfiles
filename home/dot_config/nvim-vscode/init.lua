@@ -45,7 +45,6 @@ map("Q", "workbench.action.closeActiveEditor")
 map("H", "workbench.action.previousEditor")
 map("L", "workbench.action.nextEditor")
 map("<leader>6", "workbench.action.quickOpenPreviousRecentlyUsedEditorInGroup", "workbench.action.acceptSelectedQuickOpenItem")
-map("<leader>o", "workbench.action.navigateBack")
 map("<leader>,", "workbench.action.openSettingsJson")
 vim.keymap.set("n", "<leader>e", function() vim.fn.VSCodeExtensionNotify("open-file", vim.env.MYVIMRC, 0) end)
 -- Also restarts Neovim, so it can not wait for an answer
@@ -60,6 +59,7 @@ map("Z", "workbench.action.toggleZenMode")
 map("<leader>z", "workbench.action.toggleZenMode")
 vim.keymap.set("n", "<leader>-", require("lines").toggle) -- shows or hides the lines around the editor and the side bars
 map("<leader>h", "workbench.action.focusLeftGroup")
+map("<leader>t", "workbench.action.terminal.toggleTerminal")
 map("<leader>j", "workbench.action.focusBelowGroup")
 map("<leader>k", "workbench.action.focusAboveGroup")
 for key, kind in pairs({ d = "Dark", l = "Light" }) do
@@ -72,6 +72,8 @@ end
 -- Search
 local function find(text) vscode.action("workbench.action.findInFiles", { args = { { query = text } } }) end
 map("<C-p>", "workbench.action.quickOpen")
+map("<leader>o", "workbench.action.quickOpen")
+vim.keymap.set({ "n", "x" }, "<leader>p", function() vscode.action("workbench.action.showCommands") end)
 vim.keymap.set("n", "<leader>ag", function() find(vim.fn.expand("<cword>")) end)
 vim.keymap.set("n", "<leader>Ag", function() find("") end)
 

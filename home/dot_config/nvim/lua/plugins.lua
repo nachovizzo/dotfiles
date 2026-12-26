@@ -115,6 +115,9 @@ require("snacks").setup({
 
 local map = vim.keymap.set
 map("n", "<C-p>", function() Snacks.picker.files() end)
+map("n", "<leader>o", function() Snacks.picker.files() end)
+map("n", "<leader>t", function() Snacks.terminal.toggle() end) -- at the bottom. Esc Esc and then the same key hides it
+map({ "n", "x" }, "<leader>p", function() Snacks.picker.commands() end)
 map("n", "<leader>a", function() Snacks.picker.grep_word({ focus = "list" }) end)
 map("n", "<leader>Ag", function() Snacks.picker.grep() end)
 map("n", "<leader>m", function() Snacks.explorer() end)

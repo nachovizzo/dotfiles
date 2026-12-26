@@ -15,7 +15,6 @@ for _, key in ipairs({ "h", "j", "k", "l" }) do
 end
 
 map(nx, "<leader>c", '"+y')
-map(nx, "<leader>p", '"+p')
 -- vv selects the line. Not a key for normal mode, because then v would wait for the next one
 map("x", "v", "mode() == 'v' && getpos('v') == getpos('.') ? 'V' : 'v'", { expr = true })
 
@@ -61,7 +60,6 @@ map("n", "Q", "<Cmd>bd<CR>")
 map("n", "H", "<Cmd>bprevious<CR>")
 map("n", "L", "<Cmd>bnext<CR>")
 map(nx, "<leader>6", "<C-^>")
-map(nx, "<leader>o", "<C-o>")
 
 map(nx, "<leader>e", "<Cmd>e $MYVIMRC<CR>")
 map("n", "<leader>r", "<Cmd>restart<CR>")
