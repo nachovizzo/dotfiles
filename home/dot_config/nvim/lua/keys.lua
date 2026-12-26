@@ -16,7 +16,8 @@ end
 
 map(nx, "<leader>c", '"+y')
 map(nx, "<leader>p", '"+p')
-map(nx, "<leader>ipdb", "<Esc>oimport ipdb; ipdb.set_trace()<Esc>")
+-- vv selects the line. Not a key for normal mode, because then v would wait for the next one
+map("x", "v", "mode() == 'v' && getpos('v') == getpos('.') ? 'V' : 'v'", { expr = true })
 
 -- Results in the middle of the screen. remap, because VS Code has its own zz
 for _, key in ipairs({ "n", "N", "#", "g*", "g#" }) do
