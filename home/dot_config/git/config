@@ -40,6 +40,14 @@
 	patch = !git --no-pager diff
 	# Branches with commits that this one lacks, by last commit: how many ahead and behind, name, date, author, subject
 	bb = branch --sort=-committerdate --format='%(color:green)%(align:9)%(ahead-behind:HEAD)%(end) %(color:blue)%(align:40)%(refname:short)%(end) %(color:yellow)%(align:20)%(committerdate:relative)%(end) %(color:cyan)%(authorname)%(color:reset) %(contents:subject)' --no-merged HEAD
+	# Typos that help.autocorrect does not solve, because several commands are as close
+	ad = add
+	add-p = add -p
+	dif = diff
+	pul = pull
+	com = commit
+	copm = commit
+	ocm = commit
 [filter "lfs"]
 	clean = git-lfs clean -- %f
 	smudge = git-lfs smudge -- %f
@@ -80,6 +88,10 @@
 	minus-emph-style = red reverse
 	plus-emph-style = green reverse
 	blame-palette = normal black
+
+# A mistyped command runs as the closest one, without asking
+[help]
+	autocorrect = immediate
 
 # What belongs to one machine only. Not tracked, and may not exist
 [include]
