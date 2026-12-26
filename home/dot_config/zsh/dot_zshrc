@@ -10,7 +10,6 @@ ZSH_COMPDUMP=$HOME/.zcompdump
 
 plugins=(
     colored-man-pages
-    command-not-found
     extract
     fzf
     fzf-tab
