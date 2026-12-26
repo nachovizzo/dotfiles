@@ -118,7 +118,8 @@ map("n", "<C-p>", function() Snacks.picker.files() end)
 map("n", "<leader>a", function() Snacks.picker.grep_word({ focus = "list" }) end)
 map("n", "<leader>Ag", function() Snacks.picker.grep() end)
 map("n", "<leader>m", function() Snacks.explorer() end)
-map("n", "<leader>b", function() Snacks.picker.buffers({ focus = "list", layout = "sidebar" }) end)
+map("n", "<leader>b", function() Snacks.explorer() end) -- the side bar on the left, as in VS Code
+map("n", "<leader>B", function() Snacks.picker.buffers({ focus = "list", layout = "sidebar" }) end)
 map("n", "<leader><Space>", function() Snacks.explorer({ auto_close = true, jump = { close = true }, layout = explorer.popup }) end)
 
 require("zen")

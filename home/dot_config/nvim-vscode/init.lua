@@ -53,9 +53,9 @@ vim.keymap.set("n", "<leader>r", function() vscode.action("workbench.action.relo
 
 -- Around the editor
 map("<leader><Space>", "floatExplorer.toggle")
-map("<leader>m", "floatExplorer.toggleSide")
 map("<leader>B", "workbench.action.showAllEditors")
-map("<leader>b", "workbench.action.toggleActivityBarVisibility")
+map("<leader>b", "workbench.action.toggleSidebarVisibility")
+map("<leader>m", "workbench.action.toggleAuxiliaryBar") -- the side bar on the right
 map("Z", "workbench.action.toggleZenMode")
 map("<leader>z", "workbench.action.toggleZenMode")
 vim.keymap.set("n", "<leader>-", require("lines").toggle) -- shows or hides the lines around the editor and the side bars
@@ -93,3 +93,15 @@ vim.keymap.set("n", "<leader>co", function() -- turns Copilot's suggestions whil
 end)
 map("<leader>f", "editor.action.formatDocument")
 vim.keymap.set("x", "<leader>f", function() vscode.action("editor.action.formatSelection") end)
+
+-- AI, always in the side bar on the right. <leader>m hides it, and Ctrl+Cmd+c and Ctrl+Cmd+i in keybindings.json too
+vim.keymap.set({ "n", "x" }, "<leader>aC", require("ai").new_claude)
+vim.keymap.set({ "n", "x" }, "<leader>ac", function() -- Claude, with the selection
+  local focus = { command = "claude-vscode.focus", args = "fromEditor" }
+  vscode.action("runCommands", { args = { { commands = { "claudeVSCodeSidebarSecondary.focus", focus } } } })
+end)
+vim.keymap.set({ "n", "x" }, "<leader>aq", require("ai").copilot) -- Copilot, with the selection
+vim.keymap.set({ "n", "x" }, "<leader>aQ", require("ai").new_copilot)
+map("<leader>ay", "chatEditor.action.accept") -- keeps what Copilot changed in this file
+map("<leader>an", "chatEditor.action.reject") -- undoes it
+vim.keymap.set({ "n", "x" }, "<leader>i", function() vscode.action("inlineChat.start") end) -- Copilot changes the selection
