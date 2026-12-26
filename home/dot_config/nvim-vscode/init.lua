@@ -86,5 +86,10 @@ map("<leader>g]", "editor.action.marker.next")
 map("<leader>R", "editor.action.rename")
 map("<leader>cf", "editor.action.quickFix")
 vim.keymap.set("n", "<leader>ct", require("zen").problems) -- shows or hides the problems
+vim.keymap.set("n", "<leader>co", function() -- turns Copilot's suggestions while typing on or off
+  local on = not vscode.get_config("editor.inlineSuggest.enabled")
+  vscode.update_config("editor.inlineSuggest.enabled", on, "global")
+  print("Copilot " .. (on and "on" or "off"))
+end)
 map("<leader>f", "editor.action.formatDocument")
 vim.keymap.set("x", "<leader>f", function() vscode.action("editor.action.formatSelection") end)
