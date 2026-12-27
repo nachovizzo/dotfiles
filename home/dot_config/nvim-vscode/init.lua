@@ -61,7 +61,10 @@ map("<leader>m", "workbench.action.toggleAuxiliaryBar") -- the side bar on the r
 map("Z", "workbench.action.toggleZenMode")
 map("<leader>z", "workbench.action.toggleZenMode")
 vim.keymap.set("n", "<leader>-", require("lines").toggle) -- shows or hides the lines around the editor and the side bars
-map("<leader>t", "workbench.action.terminal.toggleTerminal")
+vim.keymap.set("n", "<leader>t", function() -- a terminal in a popup. commandsToSkipShell in settings.json lets Esc close it
+  local popup = { viewColumn = -4 } -- VS Code's internal id for it, not part of its API
+  vscode.action("workbench.action.createTerminalEditor", { args = { { location = popup } } })
+end)
 vim.keymap.set("n", "<leader>d", function() -- dark or light
   local dark = vscode.get_config("workbench.preferredDarkColorTheme")
   local light = vscode.get_config("workbench.preferredLightColorTheme")
