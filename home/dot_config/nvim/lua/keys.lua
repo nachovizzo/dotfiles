@@ -102,6 +102,10 @@ end
 -- Comments the line, or the selected ones, and goes to the next
 map("n", "gc", function() return require("vim._comment").operator() .. "_" end, { expr = true })
 
+-- Wraps text at textwidth. By default the language server or VS Code formats it instead, which is what Space f is for
+map(nx, "gq", "gw")
+map("n", "gqq", "gww")
+
 if vim.g.vscode then return end
 
 map("n", "<C-s>", "<Cmd>w<CR>")
