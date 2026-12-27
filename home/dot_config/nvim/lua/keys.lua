@@ -27,6 +27,54 @@ end
 map("c", "<CR>", function()
   return vim.fn.getcmdtype():find("[/?]") and "<CR><Cmd>normal zz<CR>" or "<CR>"
 end, { expr = true })
+-- While typing a search, the result is in the middle, and a typo stays at the last one. So do Esc, and Enter with a typo.
+-- Ctrl-o goes back. In place of incsearch, which goes back to the start with every typo
+local search = { "/", "\\?" }
+local highlight = vim.api.nvim_create_namespace("search")
+local start, found, typo
+vim.api.nvim_create_autocmd("CmdlineEnter", { pattern = search, callback = function()
+  start, found, typo = vim.fn.winsaveview(), nil, false
+  vim.o.incsearch = false
+end })
+vim.api.nvim_create_autocmd("CmdlineChanged", { pattern = search, callback = function()
+  local type = vim.fn.getcmdtype()
+  local text = vim.fn.matchstr(vim.fn.getcmdline(), [[^\%(\\.\|[^\\]] .. type .. [[]\)*]]) -- without the /e of text/e
+  local last = vim.fn.winsaveview()
+  vim.fn.winrestview(start)
+  local ok, line = pcall(vim.fn.search, text, type == "?" and "b" or "", 0, 500) -- fails while a \( is not complete
+  typo = text ~= "" and not (ok and line > 0)
+  if typo then
+    vim.fn.winrestview(last)
+  else
+    vim.api.nvim_buf_clear_namespace(0, highlight, 0, -1)
+    found = text ~= "" and text or nil
+  end
+  if found and not typo then
+    local from, to = vim.fn.getpos("."), vim.fn.searchpos(text, "cenW")
+    vim.hl.range(0, highlight, "IncSearch", { from[2] - 1, from[3] - 1 }, { to[1] - 1, to[2] - 1 }, { inclusive = true })
+  elseif not found then
+    vim.fn.winrestview(start)
+  end
+  -- Not zz: after a :normal in here, Neovim does not tell VS Code that the search ended
+  local scrolloff = vim.o.scrolloff
+  if found then vim.o.scrolloff = 999 end
+  vim.cmd.redraw()
+  vim.o.scrolloff = scrolloff
+end })
+vim.api.nvim_create_autocmd("CmdlineLeave", { pattern = search, callback = function()
+  vim.o.incsearch = true
+  vim.api.nvim_buf_clear_namespace(0, highlight, 0, -1)
+  local result = vim.fn.winsaveview()
+  vim.fn.winrestview(start)
+  if not found or vim.fn.state("o") ~= "" then return end -- after d/text it does not stay
+  if typo or vim.v.event.abort then
+    vim.cmd("mark '")
+    vim.fn.winrestview(result)
+    vim.schedule(function() vim.fn.setreg("/", found) end) -- for n and N
+  else
+    vim.fn.winrestview({ topline = result.topline }) -- Enter searches from the start, without scrolling there
+  end
+end })
 -- Highlights the word without moving
 map("n", "*", [[<Cmd>let @/ = '\<' . expand('<cword>') . '\>' | set hlsearch<CR>]])
 map(nx, "<leader><CR>", "<Cmd>set hlsearch!<CR>")
@@ -55,16 +103,6 @@ end
 map("n", "gc", function() return require("vim._comment").operator() .. "_" end, { expr = true })
 
 if vim.g.vscode then return end
-
--- Results in the middle also while typing the search
-local scrolloff
-vim.api.nvim_create_autocmd("CmdlineChanged", { pattern = { "/", "\\?" }, callback = function()
-  scrolloff = scrolloff or vim.o.scrolloff
-  vim.o.scrolloff = 999
-end })
-vim.api.nvim_create_autocmd("CmdlineLeave", { pattern = { "/", "\\?" }, callback = function()
-  vim.o.scrolloff, scrolloff = scrolloff or vim.o.scrolloff, nil
-end })
 
 map("n", "<C-s>", "<Cmd>w<CR>")
 map("n", "<leader>w", "<Cmd>w<CR>")

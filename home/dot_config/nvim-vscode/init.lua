@@ -79,6 +79,10 @@ map("<leader>o", "workbench.action.quickOpen")
 vim.keymap.set({ "n", "x" }, "<leader>p", function() vscode.action("workbench.action.showCommands") end)
 vim.keymap.set("n", "<leader>ag", function() find(vim.fn.expand("<cword>")) end)
 vim.keymap.set("n", "<leader>Ag", function() find("") end)
+-- zz with the line, because the extension's centers the one from before the last jump. Also while typing a search, and after
+local function center() vscode.action("revealLine", { args = { { lineNumber = vim.fn.line(".") - 1, at = "center" } } }) end
+vim.keymap.set({ "n", "x" }, "zz", center)
+vim.api.nvim_create_autocmd({ "CmdlineChanged", "CmdlineLeave" }, { pattern = { "/", "\\?" }, callback = vim.schedule_wrap(center) })
 
 -- Code. gd, gD, gO and K are the extension's
 map("gh", "clangd.switchheadersource")
