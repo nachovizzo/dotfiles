@@ -48,8 +48,7 @@ for _, mode in ipairs(nx) do
   end
 end
 -- Comments the line, or the selected ones, and goes to the next
-map("n", "gc", function() return require("vim._comment").operator() .. "_<CR>" end, { expr = true })
-map("x", "gc", function() return require("vim._comment").operator() .. "<CR>" end, { expr = true })
+map("n", "gc", function() return require("vim._comment").operator() .. "_" end, { expr = true })
 
 if vim.g.vscode then return end
 
