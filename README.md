@@ -22,6 +22,7 @@ command -v curl >/dev/null || { sudo apt-get update && sudo apt-get install -y c
 
 | To                                        | Run                                                                 |
 | ----------------------------------------- | ------------------------------------------------------------------- |
+| get a command from plain words            | `Cmd+I`, or `Alt+I` on Linux                                        |
 | add a tool to every machine               | `/dotfiles-add NAME` in Claude Code                                 |
 | add a secret to every machine             | `/dotfiles-secret NAME` in Claude Code                              |
 | get the changes of another machine        | `chezmoi update`                                                    |

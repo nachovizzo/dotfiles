@@ -31,6 +31,11 @@ adjust-cursor-height = 28%
 copy-on-select = both
 keybind = shift+insert=paste_from_clipboard
 
+# Cmd+I sends Alt+I, which asks Claude for a command: ~/.config/zsh/ai.zsh. Linux has Alt+I already
+{{ if eq .chezmoi.os "darwin" -}}
+keybind = cmd+i=esc:i
+{{ end -}}
+
 # Close and quit without asking
 confirm-close-surface = false
 
