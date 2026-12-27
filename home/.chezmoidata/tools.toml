@@ -47,6 +47,7 @@ ty = { from = "uv" }
 clang-format = { from = "uv" }
 cmake = { linux = "uv" }
 gdb = { macos = "none" } # macOS has lldb
+gersemi = { linux = "uv" } # older in conda-forge
 ninja = { linux = "uv" }
 ruff = { from = "uv" }
 shfmt = { from = "uv", package = "shfmt-py" }
@@ -55,3 +56,4 @@ uv = { commands = ["uv", "uvx"] }
 # Apps, only where there is a screen: a Homebrew cask on macOS, a snap on Linux
 [desktop]
 ghostty = {}
+wheelclick = { brew = "artginzburg/tap/wheelclick", linux = "none" } # only for macOS

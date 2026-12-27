@@ -54,7 +54,7 @@ fi
 
 # Apps, where there is a screen. Nothing here needs them, so without sudo this only says how to get them
 if [ -d /usr/share/wayland-sessions ] || [ -d /usr/share/xsessions ]; then
-  for app in {{ keys .desktop | sortAlpha | join " " }}; do
+  for app in {{ range $name, $app := .desktop }}{{ if ne (dig "linux" "" $app) "none" }}{{ $name }} {{ end }}{{ end }}; do
     snap list "$app" >/dev/null 2>&1 || $sudo snap install "$app" --classic ||
       echo "system packages: $app is not installed. Ask an admin to run: sudo snap install $app --classic" >&2
   done

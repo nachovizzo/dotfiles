@@ -27,6 +27,12 @@ if ! command -v claude >/dev/null; then
   bash -c "$installer"
 fi
 
+# GitHub Copilot CLI, which updates itself too. It is not in conda-forge
+if ! command -v copilot >/dev/null; then
+  installer=$(curl -fsSL https://gh.io/copilot-install)
+  PREFIX="$HOME/.local" bash -c "$installer"
+fi
+
 # The examples that tldr shows
 tldr --update --quiet
 
