@@ -9,9 +9,10 @@ map("i", "kj", "<Esc>")
 map({ "n", "x", "o" }, "j", "v:count ? 'j' : 'gj'", { expr = true })
 map({ "n", "x", "o" }, "k", "v:count ? 'k' : 'gk'", { expr = true })
 
--- Between splits. In tmux, vim-tmux-navigator goes on to the next pane
+-- Between splits, and in VS Code also to the side bars and the panel. In tmux, vim-tmux-navigator goes on to the next pane
 for _, key in ipairs({ "h", "j", "k", "l" }) do
   map(nx, "<C-" .. key .. ">", "<C-w>" .. key, { remap = true })
+  map("n", "<leader>" .. key, "<C-w>" .. key, { remap = true })
 end
 
 map(nx, "<leader>c", '"+y')
@@ -77,5 +78,4 @@ local function switch_to(background)
   end
   vim.api.nvim_ui_send(colors)
 end
-map("n", "<leader>d", function() switch_to("dark") end)
-map("n", "<leader>l", function() switch_to("light") end)
+map("n", "<leader>d", function() switch_to(vim.o.background == "dark" and "light" or "dark") end)

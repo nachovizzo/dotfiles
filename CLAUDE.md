@@ -44,7 +44,7 @@ file, the README, the tests and CI stay out of it.
 - **One theme, Xcode's**: Ghostty comes with the colors of
   [vim-colors-xcode](https://github.com/lunacookies/vim-colors-xcode), so Neovim blends into it. Always the high
   contrast ones, light or dark as the system. Neovim follows the terminal's background, and the rest (prompt, tmux, eza,
-  bat, delta) uses its 16 colors. `Space l` and `Space d` in Neovim switch the terminal's window too, with escape codes.
+  bat, delta) uses its 16 colors. `Space d` in Neovim switches the terminal's window too, with escape codes.
 - **Big programs that few scripts need** (ffmpeg, ImageMagick, Ghostscript) are not in the list. The scripts call them
   through `on_demand`.
 - **Downloads** that are not tools (oh-my-zsh and its plugins, the gdb dashboard, the font) are in `home/.chezmoiexternal.toml`.

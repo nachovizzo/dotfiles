@@ -58,16 +58,13 @@ map("<leader>m", "workbench.action.toggleAuxiliaryBar") -- the side bar on the r
 map("Z", "workbench.action.toggleZenMode")
 map("<leader>z", "workbench.action.toggleZenMode")
 vim.keymap.set("n", "<leader>-", require("lines").toggle) -- shows or hides the lines around the editor and the side bars
-map("<leader>h", "workbench.action.focusLeftGroup")
 map("<leader>t", "workbench.action.terminal.toggleTerminal")
-map("<leader>j", "workbench.action.focusBelowGroup")
-map("<leader>k", "workbench.action.focusAboveGroup")
-for key, kind in pairs({ d = "Dark", l = "Light" }) do
-  vim.keymap.set("n", "<leader>" .. key, function()
-    local theme = vscode.get_config("workbench.preferred" .. kind .. "ColorTheme")
-    vscode.update_config("workbench.colorTheme", theme, "global")
-  end)
-end
+vim.keymap.set("n", "<leader>d", function() -- dark or light
+  local dark = vscode.get_config("workbench.preferredDarkColorTheme")
+  local light = vscode.get_config("workbench.preferredLightColorTheme")
+  local theme = vscode.get_config("workbench.colorTheme") == dark and light or dark
+  vscode.update_config("workbench.colorTheme", theme, "global")
+end)
 
 -- Search
 local function find(text) vscode.action("workbench.action.findInFiles", { args = { { query = text } } }) end
