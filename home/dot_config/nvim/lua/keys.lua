@@ -23,6 +23,10 @@ map("x", "v", "mode() == 'v' && getpos('v') == getpos('.') ? 'V' : 'v'", { expr 
 for _, key in ipairs({ "n", "N", "#", "g*", "g#" }) do
   map("n", key, key .. "zz", { remap = true })
 end
+-- Also the first one, after / and ?. Not a plain zz, because c/text would type it
+map("c", "<CR>", function()
+  return vim.fn.getcmdtype():find("[/?]") and "<CR><Cmd>normal zz<CR>" or "<CR>"
+end, { expr = true })
 -- Highlights the word without moving
 map("n", "*", [[<Cmd>let @/ = '\<' . expand('<cword>') . '\>' | set hlsearch<CR>]])
 map(nx, "<leader><CR>", "<Cmd>set hlsearch!<CR>")
@@ -51,6 +55,16 @@ end
 map("n", "gc", function() return require("vim._comment").operator() .. "_" end, { expr = true })
 
 if vim.g.vscode then return end
+
+-- Results in the middle also while typing the search
+local scrolloff
+vim.api.nvim_create_autocmd("CmdlineChanged", { pattern = { "/", "\\?" }, callback = function()
+  scrolloff = scrolloff or vim.o.scrolloff
+  vim.o.scrolloff = 999
+end })
+vim.api.nvim_create_autocmd("CmdlineLeave", { pattern = { "/", "\\?" }, callback = function()
+  vim.o.scrolloff, scrolloff = scrolloff or vim.o.scrolloff, nil
+end })
 
 map("n", "<C-s>", "<Cmd>w<CR>")
 map("n", "<leader>w", "<Cmd>w<CR>")
