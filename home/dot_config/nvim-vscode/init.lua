@@ -16,6 +16,9 @@ require("lines")
 require("undo")
 require("zen")
 
+-- The extension sets the file type of settings.json twice, and the second time Neovim's jsonc.vim leaves this empty
+vim.api.nvim_create_autocmd("FileType", { pattern = "jsonc", command = [[setlocal commentstring=//\ %s]] })
+
 local function map(lhs, ...) -- a key to one or more of VS Code's commands
   local commands = { ... }
   vim.keymap.set("n", lhs, function()
