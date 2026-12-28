@@ -1,0 +1,159 @@
+#!/bin/sh
+# keys_tutor: like vimtutor, for my keys in VS Code, Claude and Copilot. Every run starts with fresh files
+set -e
+dir=${XDG_CACHE_HOME:-$HOME/.cache}/keys_tutor
+mkdir -p "$dir"
+cd "$dir"
+
+cat >greet.py <<'EOF'
+def helo(name):
+    return f"Hello, {name}!"
+
+
+# You came here with gd. Ctrl+o goes back to the lesson
+EOF
+
+cat >tutor.py <<'EOF'
+# KEYS TUTOR                                                        about 20 minutes, no mouse
+#
+# Read a step, do it, go on with j. Space is the leader key, and jk or Caps Lock is Esc.
+# Nothing here matters: u undoes, and running keys_tutor again brings fresh files.
+# Lost the cursor? Cmd+1 goes to Claude, and from there Cmd+Esc comes back to the editor.
+#
+# The rule for AI keys: Space a, then c for Claude or q for Copilot. A capital is a new session.
+
+import os
+
+from greet import helo
+
+# ---------------------------------------------------------------------------------------------
+# LESSON 1: MOVE AROUND
+#
+#  1. Space Space   the files in a popup. j and k move, Enter opens. Open greet.py
+#  2. Space 6       the file before this one. Press it twice, and end here
+#  3. H and L       the tab on the left, and on the right. End here
+#  4. Space o       find a file by name. Ctrl+j and Ctrl+k move, Esc leaves
+#  5. Space p       every command of VS Code, by name. Esc leaves
+#  6. Space b       hides and shows the side bar on the left
+#  7. Space m       hides and shows the one on the right, where the AI lives
+#  8. Z             only the code. Z again comes back
+
+# ---------------------------------------------------------------------------------------------
+# LESSON 2: EDIT
+#
+#  1. gc comments a line and goes to the next. Press gc three times on the first line below,
+#     go back up with 3k, and press it three times more. It is not gcc anymore
+
+one = 1
+two = 2
+three = 3
+
+#  2. vv selects the line. Then j takes one more, and Esc leaves
+#  3. Replace in the whole file: on the first animal below press viw, then Space r, type
+#     tiger/g and press Enter
+
+pets = ["zebra", "horse", "zebra"]
+favorite = "zebra"
+
+#  4. Space f formats. Do it only for the line below: vv, then Space f
+
+ugly = { 'a':1,'b' :2 , 'c':3 }
+
+#  5. gqq wraps a long line. Try it on the next one
+
+# This comment goes on for much longer than it should, so it does not fit in the hundred columns that the ruler shows, and has to wrap.
+
+# ---------------------------------------------------------------------------------------------
+# LESSON 3: READ CODE
+#
+#  1. On helo below: gd goes to where it is defined, and Ctrl+o comes back
+#     When a file is in a popup, Space M moves it to the main window, and Esc closes it
+#  2. K shows its documentation, and gr every place that uses it. Esc closes the list
+#  3. It has a typo. Space R renames it in both files: type hello and press Enter
+#  4. g] goes to the next problem, and g[ to the one before. Fix pritn by hand
+#  5. Go to "import os" at the top (gg, then /import). Space c f offers the fixes: remove it
+#  6. Space a g looks for the word under the cursor, or the selected text, in all the files
+
+print(helo("Nacho"))
+pritn("fix me")
+
+# ---------------------------------------------------------------------------------------------
+# LESSON 4: COPILOT WHILE YOU TYPE
+#
+#  1. Below these steps press o, type "def is_prime(number):" and Enter, and wait for the gray text
+#  2. Cmd+Right takes one word, Tab takes all of it, and Esc says no
+#  3. jk to leave insert mode. Space c o turns the gray text off, and again on
+#  4. Finish the function or delete it: with half of one, Space f does not work
+
+
+# ---------------------------------------------------------------------------------------------
+# LESSON 5: COPILOT CHANGES THIS CODE
+#
+#  1. Select the function below: put the cursor on def, then V and j
+#  2. Space i opens a small box. Type: add type hints and a docstring. Enter
+#  3. Cmd+Enter keeps it. Do it again with another request, and this time go back to the
+#     code and undo it with Space a n. Space a y keeps everything in the file
+#  4. Select it again and press Space a q: the same code, but in Copilot's chat.
+#     Cmd+Esc comes back here
+
+def area(width, height):
+    return width * height
+
+
+# ---------------------------------------------------------------------------------------------
+# LESSON 6: CLAUDE
+#
+#  1. Select the function below with V and j, and press Space a c. Claude has the selection
+#  2. Type: what happens with an empty list? Enter
+#  3. Cmd+Esc comes back to the code while it answers. Cmd+Esc again returns to Claude.
+#     This is the key to learn: do it five times
+#  4. In Claude's box, Shift+Tab changes how much it asks before it edits. Stop where you like
+#  5. Ask it to fix the function
+#  6. Back here, Space a C starts a new session about this file. Cmd+Shift+Esc starts an
+#     empty one from anywhere
+#  7. Ctrl+Cmd+C hides Claude, and again shows it, from anywhere
+
+def average(numbers):
+    return sum(numbers) / len(numbers)
+
+
+# ---------------------------------------------------------------------------------------------
+# LESSON 7: THE SIDE BAR ON THE RIGHT
+#
+#  1. Cmd+1 Claude    Cmd+2 Copilot    Cmd+3 search    Cmd+4 git
+#     Go through the four, and back with Cmd+1 and Cmd+Esc
+#  2. Space h, j, k and l go from here to what is on that side. Space l goes to the side bar
+
+# ---------------------------------------------------------------------------------------------
+# LESSON 8: THE TERMINAL
+#
+#  1. Space t opens a terminal in a popup
+#  2. Cmd+I there opens a box. Type: the five biggest files here. Enter. The command runs. One
+#     that changes something shows first what it would do, and waits for y
+#  3. Ctrl+d closes the terminal
+#  4. Cmd+I is the same in Ghostty. The keys of lessons 1 to 3 are nearly the same in nvim,
+#     and so is Space a g, but it has no AI
+
+# ---------------------------------------------------------------------------------------------
+# LESSON 9: ALL TOGETHER, WITHOUT READING THE KEYS
+#
+#  1. Select the function below and ask Claude to make it shorter
+#  2. Come back to the code while it works
+#  3. Look at what changed, in git's side bar
+#  4. Ask Copilot, in place, for a docstring. Keep it
+#  5. Format the file, save it with Space w and hide the side bar on the right
+#
+#  Hard? Run keys_tutor again tomorrow, and only do this lesson: G, then Ctrl+u
+
+def count_long(words):
+    result = 0
+    for word in words:
+        if len(word) > 5:
+            result = result + 1
+    return result
+EOF
+
+# So that git's side bar shows what changed since the start
+[ -d .git ] || git init -q
+git add greet.py tutor.py
+code "$dir" "$dir/tutor.py"

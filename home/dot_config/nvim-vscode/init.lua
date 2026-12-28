@@ -13,6 +13,7 @@ vim.o.cmdheight = 2 -- the extension's default. With less, messages ask to press
 require("bottom_cmdline")
 require("full_selection")
 require("lines")
+require("popup")
 require("undo")
 require("zen")
 
@@ -58,6 +59,7 @@ map("<leader><Space>", "floatExplorer.toggle")
 map("<leader>B", "workbench.action.showAllEditors")
 map("<leader>b", "workbench.action.toggleSidebarVisibility")
 map("<leader>m", "workbench.action.toggleAuxiliaryBar") -- the side bar on the right
+map("<leader>M", "workbench.action.moveModalEditorToMain") -- from the popup to the main window
 map("Z", "workbench.action.toggleZenMode")
 map("<leader>z", "workbench.action.toggleZenMode")
 vim.keymap.set("n", "<leader>-", require("lines").toggle) -- shows or hides the lines around the editor and the side bars
