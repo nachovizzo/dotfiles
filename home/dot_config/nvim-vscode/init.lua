@@ -75,12 +75,21 @@ vim.keymap.set("n", "<leader>d", function() -- dark or light
 end)
 
 -- Search
-local function find(text) vscode.action("workbench.action.findInFiles", { args = { { query = text } } }) end
+local function word() -- the one under the cursor, or the selected text
+  if vim.fn.mode() == "n" then return vim.fn.expand("<cword>") end
+  local lines = vim.fn.getregion(vim.fn.getpos("v"), vim.fn.getpos("."), { type = vim.fn.mode() })
+  vim.cmd("normal! \27")
+  return lines[1]
+end
 map("<C-p>", "workbench.action.quickOpen")
 map("<leader>o", "workbench.action.quickOpen")
 vim.keymap.set({ "n", "x" }, "<leader>p", function() vscode.action("workbench.action.showCommands") end)
-vim.keymap.set("n", "<leader>ag", function() find(vim.fn.expand("<cword>")) end)
-vim.keymap.set("n", "<leader>Ag", function() find("") end)
+vim.keymap.set({ "n", "x" }, "<leader>ag", function() -- in a popup. % is Quick Search
+  vscode.action("workbench.action.quickOpen", { args = { "%" .. word() } })
+end)
+vim.keymap.set({ "n", "x" }, "<leader>F", function() -- in the side bar
+  vscode.action("workbench.action.findInFiles", { args = { { query = word(), isRegex = false } } })
+end)
 -- zz with the line, because the extension's centers the one from before the last jump. Also while typing a search, and after
 local function center() vscode.action("revealLine", { args = { { lineNumber = vim.fn.line(".") - 1, at = "center" } } }) end
 vim.keymap.set({ "n", "x" }, "zz", center)

@@ -118,8 +118,12 @@ map("n", "<C-p>", function() Snacks.picker.files() end)
 map("n", "<leader>o", function() Snacks.picker.files() end)
 map("n", "<leader>t", function() Snacks.terminal.toggle() end) -- at the bottom. Esc Esc and then the same key hides it
 map({ "n", "x" }, "<leader>p", function() Snacks.picker.commands() end)
-map("n", "<leader>a", function() Snacks.picker.grep_word({ focus = "list" }) end)
-map("n", "<leader>Ag", function() Snacks.picker.grep() end)
+for _, key in ipairs({ "<leader>ag", "<leader>F" }) do
+  map("n", key, function() Snacks.picker.grep_word({ focus = "list" }) end)
+  map("x", key, function() -- the selected text, which can be a part of a word
+    Snacks.picker.grep({ focus = "list", live = false, regex = false, search = function(picker) return picker:word() end })
+  end)
+end
 map("n", "<leader>m", function() Snacks.explorer() end)
 map("n", "<leader>b", function() Snacks.explorer() end) -- the side bar on the left, as in VS Code
 map("n", "<leader>B", function() Snacks.picker.buffers({ focus = "list", layout = "sidebar" }) end)
