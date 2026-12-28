@@ -271,8 +271,11 @@ dir=$(mktemp -d)
 trap finish EXIT
 read -r LINES width < <(stty size <&$tty)
 
+past=~/.local/state/ask_command_history # up and down in the box go through the earlier requests
+mkdir -p ${past:h}
 print >&$tty
-request=$(fzf --no-clear --disabled --print-query --query="$1" --height=4 --min-height=4 \
+request=$(fzf --history=$past --history-size=$(( SAVEHIST > 0 ? SAVEHIST : 10000 )) --bind='up:prev-history,down:next-history' \
+  --no-clear --disabled --print-query --query="$1" --height=4 --min-height=4 \
   --layout=reverse --input-border=rounded --input-label=' ✻ Ask Claude ' --input-label-pos=3 --no-info --no-separator \
   --no-scrollbar --prompt='❯ ' --pointer='' --marker='' --ghost='What do you want to do?' \
   --color=input-border:magenta,input-label:bold:magenta,prompt:magenta,gutter:-1 </dev/null)
