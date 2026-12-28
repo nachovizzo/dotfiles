@@ -4,21 +4,58 @@
 #
 # fzf is the box to type in. It leaves its box on the screen and the cursor in the corner, so the next ones draw over it
 
-# Does this command, or a part of it, change something? Does not rely on Claude's word. Better to ask once too often
+# Does this command, or a part of it, change something? Does not rely on Claude's word. Better to ask once too often, but
+# text in quotes does not count: it goes through the words as zsh sees them, and not through the text
 changes_things() {
   setopt local_options extended_glob
-  local cmd=${1//(2>&1|(2|&|)>[[:space:]]#\/dev\/null)/}
-  local words='rm|zmv|gzip|gunzip|zip|uninstall|rmdir|unlink|shred|trash|mv|cp|ln|dd|rename|install|rsync|rclone|truncate|tee|touch|mkdir|chmod|chown|patch|tar|unzip|ouch|sudo|kill|killall|pkill|eval|sh|bash|zsh|python3?|perl|ruby|node'
-  [[ $cmd =~ "(^|[^[:alnum:]_.-])($words)([^[:alnum:]_.-]|\$)" ]] ||
-    [[ $cmd =~ '(^|[^-=])>' || $cmd =~ '-(delete|fprint)' || $cmd =~ 'sed .*-[a-zA-Z]*i' ]] ||
-    [[ $cmd =~ 'git .*(add|am|apply|checkout|cherry-pick|clean|commit|merge|pull|push|rebase|reset|restore|revert|stash|switch)' ]]
+  local risky='rm|zmv|gzip|gunzip|zip|rmdir|unlink|shred|trash|mv|cp|ln|dd|rename|rsync|rclone|truncate|tee|touch|mkdir|chmod|chown|patch|tar|unzip|ouch|sudo|kill|killall|pkill|eval|source|sh|bash|zsh|python[0-9.]#|perl|ruby|node|wget|reboot|shutdown|install|uninstall|upgrade|remove|delete|prune|purge'
+  local git='add|am|apply|checkout|cherry-pick|clean|commit|merge|pull|push|rebase|reset|restore|revert|stash|switch|-[dDmM]'
+  local word plain tool # tool: the command that the words belong to
+  local -a words=(${(z)1})
+  local -i i
+  for (( i = 1; i <= $#words; i++ )); do
+    word=$words[i] plain=${${(Q)words[i]}#\\}
+    case $word in
+      ';' | '|' | '|&' | '||' | '&&' | '&' | '(' | ')' | '{' | '}' | do | then | else | elif | if | while | until | '!' | time | noglob | command | builtin | exec | nohup)
+        tool=
+        continue ;;
+      [0-9]#'>&'[0-9]) continue ;;
+      [0-9\&]#'>'*) # to a file
+        [[ $words[i+1] == (/dev/(null|stdout|stderr|tty)|[0-9]) ]] || return 0
+        continue ;;
+    esac
+    if [[ -z $tool ]]; then
+      [[ $word != [[:alnum:]_]##=* ]] || { [[ $word != *('$('|'`')* ]] || ! changes_things "${${word#*(\$\(|\`)}%[\)\`]*}" || return 0; continue }
+      tool=${plain:t}
+      [[ $tool != (${~risky}) && $word != \$* ]] || return 0
+      continue
+    fi
+    # A command inside of this word
+    if [[ $word != \'* && $word == *([\$\<\>=]\(|\`)* ]]; then
+      changes_things "${${word#*([\$\<\>=]\(|\`)}%[\)\`]*}" && return 0
+    fi
+    case $tool in
+      grep | rg | ag | which | whence | type | man | tldr | echo | print | printf | pgrep) continue ;; # only text for these
+      fd) [[ $words[i-1] != (-e|--extension) ]] || continue ;;
+      git) [[ $plain != (${~git}) ]] || return 0 ;;
+      sed) [[ $plain != (-[a-zA-Z]#i*|--in-place*) ]] || return 0 ;;
+      sort) [[ $plain != (-o*|--output*) ]] || return 0 ;;
+      curl) [[ $plain != (-[a-zA-Z]#[oOXdTF]*|--(output|remote-name|request|data|upload-file|form)*) ]] || return 0 ;;
+      awk | gawk) [[ $plain != *(system[[:space:]]#\(|print[^\;\}]#\>|\|[[:space:]]#\")* ]] || return 0 ;;
+    esac
+    [[ $tool != (xargs|find|fd) ]] || plain=${plain:t} # it can run a command by its path
+    [[ $plain != (${~risky}|-delete|-fprint*) ]] || return 0
+  done
+  return 1
 }
 
 # In the background: gets the command and its dry run
 work() {
   local answer cmd dry
-  claude -p --model haiku --effort low --safe-mode --tools "" --no-session-persistence \
-    --system-prompt "Translate the request into one command for zsh $ZSH_VERSION on $(uname -s), in the folder $PWD. It must be right in zsh, not only in sh or bash. Prefer well-known tools to clever globs: no sorting or picking with glob qualifiers, no (#i), and no setopt. It runs in that folder already: no cd.
+  claude -p --model sonnet --effort low --safe-mode --tools "" --no-session-persistence \
+    --system-prompt "Translate the request into one command for zsh $ZSH_VERSION on $(uname -s), in the folder $PWD. It must be right in zsh, not only in sh or bash. Prefer well-known tools to clever globs: no sorting or picking with glob qualifiers, no (#i), and no setopt. fd, rg, eza and jq are there too. Only this folder itself, not its subfolders, unless the request says so or searches for something: fd and find need a depth of 1 for that. The dry run covers exactly the same files as the command. Always give rg a folder, and -H when its output goes on to another command.
+A person has to understand it at a glance: the shortest and plainest command that does it, without extras that were not asked for, and with a long awk or sed program only if nothing simpler works. If it is longer than $(( width - 26 )) characters, write it over several lines, none longer than that, as in a well-kept script: a \\ at the end and the next line indented, starting with the | or &&, loops with their body on its own lines, and a program in quotes also with one statement on each line.
+It runs in that folder already: no cd.
 Answer with <command>the command</command> and nothing else if it only reads or shows something.
 If it creates, moves, renames, copies, changes or deletes files, add <dry_run>a second command</dry_run>, which only reads, and prints each thing the first one would do, one per line, like 'old name -> new name' or 'delete: name'. Without redirections, sh -c or zsh -c: a for loop with print does it. Only in this one, write globs like *.txt as *.txt(N)." <$dir/request >$dir/answer 2>$dir/error
   # Only what is in the tags counts, whatever Claude says around them. If it corrects itself, the last answer
@@ -34,7 +71,7 @@ If it creates, moves, renames, copies, changes or deletes files, add <dry_run>a 
   if [[ -z $dry ]] && ! changes_things "$cmd"; then
     touch $dir/approved
   elif [[ -z $dry ]] || changes_things "$dry"; then
-    print 'No safe dry run: read the command' >$dir/title
+    print 'No dry run, and it may change something: read the command' >$dir/title
   elif ! (emulate -R zsh; eval "$dry") >$dir/dry 2>&1; then # with the options of a normal shell, as the command
     print 'The dry run failed: read the command' >$dir/title
   elif [[ ! -s $dir/dry ]]; then
@@ -42,24 +79,91 @@ If it creates, moves, renames, copies, changes or deletes files, add <dry_run>a 
   fi
 }
 
+# pretty command size: a command longer than this over several lines. zsh lays out the loops and blocks, and this breaks
+# the lines that are still too long with a \: before every | && ||, and where the next argument does not fit
+pretty() {
+  local cmd=$1 text line indent now unit long block
+  local -a words out
+  local -i size=$2 i first=20 # the first line also has the shell's prompt before it
+  for line in "${(@f)cmd}"; do (( $#line <= size )) || long=1; done
+  if [[ -z $long ]] || ! functions[pretty_cmd]=$cmd 2>/dev/null; then
+    print -r -- "$cmd"
+    return
+  fi
+  text=$functions[pretty_cmd]
+  for line in "${(@f)text}"; do
+    line=${line#$'\t'}
+    indent=${(M)line##$'\t'#} line=${line##$'\t'#}
+    line=${line%%' '#}
+    if [[ $line == (do|then) && $out[-1] != *'&' ]]; then
+      out[-1]+="; $line"
+      continue
+    fi
+    indent=$block${indent//$'\t'/  }
+    now=$indent
+    if (( $#indent + $#line + first > size )); then
+      words=(${(z)line})
+      for (( i = 1; i <= $#words; i++ )); do
+        unit= # what stays together: an option and its value, a redirection and its file, words without a space between
+        while true; do
+          unit+=$words[i] line=${line#"$words[i]"}
+          (( i < $#words )) || break
+          if [[ $line == ' '* ]]; then
+            [[ $words[i] == *[\<\>] || ( $words[i] == -[[:alnum:]-]## && $words[i+1] != (-*|'|'*|'&&'|';'|*[\<\>]*) ) ]] || break
+            unit+=' ' line=${line##' '#}
+          fi
+          (( i++ ))
+        done
+        line=${line##' '#}
+        if [[ $now == $indent ]]; then
+          now+=$unit
+        elif [[ $unit == ('|'|'|&'|'||'|'&&') ]]; then
+          out+=("$now \\") now="$indent  $unit" first=0
+        elif (( $#now + $#unit + first + 3 > size && $#indent + $#unit + 4 <= size )) && [[ $now == *[^[:space:]]' '* && $now != *('|'|'|&'|'||'|'&&') ]]; then
+          out+=("$now \\") now="$indent    $unit" first=0
+        else
+          now+=" $unit"
+        fi
+      done
+    else
+      now+=$line
+    fi
+    out+=("$now") first=0
+    [[ $now != "$indent  |"*'{' ]] || block+='  ' # a block in a pipe is as deep as the pipe
+    [[ -z $block || $line != '}'* ]] || block=${block%  }
+  done
+  text=$functions[pretty_cmd]
+  # Only if zsh reads it as the same command
+  functions[pretty_cmd]=${(F)out} 2>/dev/null && [[ $functions[pretty_cmd] == $text ]] && cmd=${(F)out}
+  print -r -- "$cmd"
+}
+
 # One frame: the box around the request, with two lights that run along its border, and color through the words
 thinking() {
   local -F t=$1
   local -a border stars=('·' ✢ ✶ ✻ ✽ ✻ ✶ ✢) tail=(1 95 95 95 35 35 35 94 94 94 34 34 34 96 96 36 36 36)
-  local title=" $stars[$(( int(t * 10) % 8 + 1 ))] Thinking $(printf %.1f $t)s " text=${(mr:width - 6:)request} top bottom middle
-  local -i i around=$(( 2 * width + 2 )) head=$(( int(t * 0.6 * around) )) behind
+  local title=" $stars[$(( int(t * 10) % 8 + 1 ))] Thinking $(printf %.1f $t)s " top bottom middle text mark=$'\e[35m❯\e[0m'
+  local -a rows
+  local -i i row n=$#asked around=$(( 2 * width + 2 * $#asked )) half=$(( width + $#asked )) head behind phase=0
+  head=$(( int(t * 0.6 * around) ))
   # Every place on the border, clockwise from the top left corner
-  border=('╭' '─' ${(s::)title} ${(s::)${(l:width - 3 - $#title::─:):-}} '╮' '│' '╯' ${(s::)${(l:width - 2::─:):-}} '╰' '│')
+  border=('╭' '─' ${(s::)title} ${(s::)${(l:width - 3 - $#title::─:):-}} '╮' ${(s::)${(l:n::│:):-}}
+    '╯' ${(s::)${(l:width - 2::─:):-}} '╰' ${(s::)${(l:n::│:):-}})
   for (( i = 1; i <= around; i++ )); do
-    behind=$(( ((head - i) % (around / 2) + around / 2) % (around / 2) + 1 ))
+    behind=$(( ((head - i) % half + half) % half + 1 ))
     border[i]=$'\e['"${tail[behind]:-90}m$border[i]"$'\e[0m'
   done
-  for (( i = 1; i <= $#text; i++ )); do
-    middle+=$'\e['"${tail[$(( ((int(t * 40) - i) % 36 + 36) % 36 + 1 ))]:-39}m$text[i]"$'\e[0m'
+  for (( row = 1; row <= n; row++ )); do
+    middle= text=${(mr:width - 6:)asked[row]}
+    for (( i = 1; i <= $#text; i++ )); do
+      middle+=$'\e['"${tail[$(( ((int(t * 40) - ++phase) % 36 + 36) % 36 + 1 ))]:-39}m$text[i]"$'\e[0m'
+    done
+    rows+=("$border[around - row + 1] $mark $middle $border[width + row]")
+    mark=' '
   done
-  for (( i = around - 1; i >= width + 2; i-- )); do bottom+=$border[i]; done
+  for (( i = around - n; i > width + n; i-- )); do bottom+=$border[i]; done
   top=${(j::)border[1,width]}
-  draw "$top" "$border[around] "$'\e[35m❯\e[0m '"$middle $border[width + 1]" "$bottom"
+  draw "$top" "${rows[@]}" "$bottom"
 }
 
 # Draws lines, all as wide as the terminal, from the corner of the box down, and goes back there. The terminal shows them all at once
@@ -71,16 +175,18 @@ draw() {
 
 # wrap size line...: sets wrapped to these lines, none longer than this size, and without the control characters that a file name can have
 wrap() {
-  local line part
+  local line part indent
   local -i size=$1
   shift
   wrapped=()
   for line in "${(@V)@}"; do
+    indent=${(M)line##[[:space:]]#}
+    (( $#indent < size / 2 )) || indent=
     while (( $#line > size )); do
       part=$line[1,size]
-      [[ $part != *' '* ]] || part="${part% *} "
+      [[ ${part#$indent} != *' '* ]] || part="${part% *} "
       wrapped+=("$part")
-      line=${line[$#part + 1,-1]}
+      line=$indent${line[$#part + 1,-1]}
     done
     wrapped+=("$line")
   done
@@ -89,34 +195,45 @@ wrap() {
 # result color title hint: the box with the request, the command and the lines of $body. It opens down to its size.
 # Returns 0 for y and 1 for Esc
 result() {
-  local paint=$'\e['"$1m" off=$'\e[0m' arrow=$'\e[35m→\e[0m' cross=$'\e[31m✗\e[0m' hint=" $3 " key rest line
-  local -a head shown wrapped colored
+  local paint=$'\e['"$1m" off=$'\e[0m' arrow=$'\e[35m→\e[0m' cross=$'\e[31m✗\e[0m' hint=" $3 " key rest line mark
+  local -a head shown wrapped colored rows
   local -i i top=1 room open size
-  wrap $(( width - 4 )) $body
-  body=($wrapped)
-  wrap $(( width - 6 )) ${(f)cmd}
-  colored=("${(@f)$(print -rl -- $wrapped | bat --plain --language=zsh --color=always --theme=ansi)}")
-  row() { print -r -- "$paint│$off $1${(l:width - 4 - ${(m)#2}:: :):-} $paint│$off"; } # colored text, and the same plain
-  # A line of the box with a title in it: its corners, the color of the title, and the title
-  section() { print -r -- "$paint$1─"$'\e[1;'"$3m $4 $off$paint${(l:width - 5 - $#4::─:):-}$2$off"; }
-  line=${(mr:width - 4:):-❯ $request}
-  head=("$(section ╭ ╮ 35 Request)" "$(row $'\e[35m❯\e[0m'"${line#❯}" "$line")")
-  [[ -z $cmd ]] || head+=("$(section ├ ┤ 36 Command)")
-  for (( i = 1; i <= $#cmd && i <= $#wrapped; i++ )); do
-    (( i == 1 )) && line='$ ' || line='  '
-    head+=("$(row $'\e[36m'"$line$off$colored[i]" "$line$wrapped[i]")")
+  # Adds a line to rows: the colored text, and the same plain, for its width
+  row() { rows+=("$paint│$off $1${(l:width - 4 - ${(m)#2}:: :):-} $paint│$off"); }
+  # Adds a line of the box with a title in it: its corners, the color of the title, and the title
+  section() { rows+=("$paint$1─"$'\e[1;'"$3m $4 $off$paint${(l:width - 5 - $#4::─:):-}$2$off"); }
+  section ╭ ╮ 35 Request
+  mark=$'\e[35m❯\e[0m'
+  for line in $asked; do
+    row "$mark $line" "  $line"
+    mark=' '
   done
-  head+=("$(section ├ ┤ "$1" "$2")")
-  room=$(( LINES - $#head - 3 )) room=$(( room < 1 ? 1 : room < $#body ? room : $#body ))
-  while true; do
-    shown=($head)
-    for line in "${(@)body[top,top + room - 1]}"; do
-      rest=${line/→/$arrow}
-      shown+=("$(row "${rest/#✗/$cross}" "$line")")
+  if [[ -n $cmd ]]; then
+    section ├ ┤ 36 Command
+    wrap $(( width - 6 )) "${(@f)cmd}"
+    colored=("${(@f)$(print -rl -- $wrapped | bat --plain --language=zsh --color=always --theme=ansi)}")
+    mark='$'
+    for (( i = 1; i <= $#wrapped; i++ )); do
+      row $'\e[36m'"$mark$off $colored[i]" "  $wrapped[i]"
+      mark=' '
     done
+  fi
+  section ├ ┤ "$1" "$2"
+  head=($rows) rows=()
+  wrap $(( width - 4 )) $body
+  for line in "${wrapped[@]}"; do
+    rest=${line/→/$arrow}
+    row "${rest/#✗/$cross}" "$line"
+  done
+  if (( $#head + 4 > LINES )); then # a small screen: the command scrolls too
+    rows=("${(@)head[2,-1]}" "${rows[@]}") head=("$head[1]")
+  fi
+  room=$(( LINES - $#head - 3 )) room=$(( room < 1 ? 1 : room < $#rows ? room : $#rows ))
+  while true; do
+    shown=("${head[@]}" "${(@)rows[top,top + room - 1]}")
     size=$#shown
     key=$hint
-    (( room == $#body )) || key+="· ↑↓ $top-$(( top + room - 1 )) of $#body "
+    (( room == $#rows )) || key+="· ↑↓ $top-$(( top + room - 1 )) of $#rows "
     for (( open = open ? size : 2; open <= size; open++ )); do
       draw "${(@)shown[1,open]}" \
         "$paint╰─$key${(l:width - 3 - $#key::─:):-}╯$off"
@@ -128,7 +245,7 @@ result() {
       rest= && read -k2 -t 0.05 -u $tty rest
       case $rest in
         '[A' | OA) (( top > 1 )) && (( top-- )) ;;
-        '[B' | OB) (( top + room <= $#body )) && (( top++ )) ;;
+        '[B' | OB) (( top + room <= $#rows )) && (( top++ )) ;;
         *) return 1 ;;
       esac
     elif [[ $key == $'\x03' ]]; then
@@ -146,7 +263,7 @@ finish() {
   rm -rf $dir
 }
 
-zmodload zsh/datetime zsh/mathfunc zsh/zselect
+zmodload zsh/datetime zsh/mathfunc zsh/zselect zsh/parameter
 setopt extended_glob
 exec {tty}<>/dev/tty
 modes=$(stty -g <&$tty)
@@ -164,6 +281,8 @@ request=$(fzf --no-clear --disabled --print-query --query="$1" --height=4 --min-
 stty -echo -icanon -isig <&$tty
 print -n '\e[?25l' >&$tty
 print -r -- "$request" >$dir/request
+wrap $(( width - 6 )) $request
+asked=("${(@)wrapped[1,LINES - 4]}")
 work </dev/null >/dev/null 2>&1 &
 pid=$!
 began=$EPOCHREALTIME
@@ -180,6 +299,7 @@ if [[ -z $cmd ]]; then
   result 31 'Claude gave no command' 'esc close'
   exit 1
 fi
+cmd=$(pretty "$cmd" $(( width - 6 )))
 if [[ ! -e $dir/approved ]]; then
   body=()
   [[ ! -s $dir/dry ]] || body=("${(@f)$(sed -e 's/ -> / → /' -e 's/^delete: /✗ /' $dir/dry)}")
