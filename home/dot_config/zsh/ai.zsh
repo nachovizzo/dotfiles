@@ -8,4 +8,3 @@ ai-prompt() {
   [[ -z $cmd ]] || zle accept-line
 }
 zle -N ai-prompt
-bindkey '^[i' ai-prompt
