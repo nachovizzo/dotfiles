@@ -1,0 +1,188 @@
+#!/bin/zsh -f
+# ask_command [request]: a box that turns plain words into a shell command, with Claude Code, and prints it.
+# If the command changes something, the box shows a dry run first, and prints it only after y.
+#
+# fzf is the box to type in. It leaves its box on the screen and the cursor in the corner, so the next ones draw over it
+
+# Does this command, or a part of it, change something? Does not rely on Claude's word. Better to ask once too often
+changes_things() {
+  setopt local_options extended_glob
+  local cmd=${1//(2>&1|(2|&|)>[[:space:]]#\/dev\/null)/}
+  local words='rm|zmv|gzip|gunzip|zip|uninstall|rmdir|unlink|shred|trash|mv|cp|ln|dd|rename|install|rsync|rclone|truncate|tee|touch|mkdir|chmod|chown|patch|tar|unzip|ouch|sudo|kill|killall|pkill|eval|sh|bash|zsh|python3?|perl|ruby|node'
+  [[ $cmd =~ "(^|[^[:alnum:]_.-])($words)([^[:alnum:]_.-]|\$)" ]] ||
+    [[ $cmd =~ '(^|[^-=])>' || $cmd =~ '-(delete|fprint)' || $cmd =~ 'sed .*-[a-zA-Z]*i' ]] ||
+    [[ $cmd =~ 'git .*(add|am|apply|checkout|cherry-pick|clean|commit|merge|pull|push|rebase|reset|restore|revert|stash|switch)' ]]
+}
+
+# In the background: gets the command and its dry run
+work() {
+  local answer cmd dry
+  claude -p --model haiku --effort low --safe-mode --tools "" --no-session-persistence \
+    --system-prompt "Translate the request into one command for zsh $ZSH_VERSION on $(uname -s), in the folder $PWD. It must be right in zsh, not only in sh or bash. Prefer well-known tools to clever globs: no sorting or picking with glob qualifiers, no (#i), and no setopt. It runs in that folder already: no cd.
+Answer with <command>the command</command> and nothing else if it only reads or shows something.
+If it creates, moves, renames, copies, changes or deletes files, add <dry_run>a second command</dry_run>, which only reads, and prints each thing the first one would do, one per line, like 'old name -> new name' or 'delete: name'. Without redirections, sh -c or zsh -c: a for loop with print does it. Only in this one, write globs like *.txt as *.txt(N)." <$dir/request >$dir/answer 2>$dir/error
+  # Only what is in the tags counts, whatever Claude says around them. If it corrects itself, the last answer
+  answer=$(<$dir/answer)
+  [[ $answer == *'<command>'*'</command>'* ]] || return
+  answer=${answer##*'<command>'}
+  cmd=${answer%%'</command>'*} answer=${answer#*'</command>'}
+  [[ $answer != *'<dry_run>'*'</dry_run>'* ]] || dry=${${answer##*'<dry_run>'}%%'</dry_run>'*}
+  cmd=${${cmd##[[:space:]]#}%%[[:space:]]#} dry=${${dry##[[:space:]]#}%%[[:space:]]#}
+  [[ -n $cmd ]] || return
+  print -r -- "$cmd" >$dir/command
+  [[ $dry != $cmd ]] || dry=
+  if [[ -z $dry ]] && ! changes_things "$cmd"; then
+    touch $dir/approved
+  elif [[ -z $dry ]] || changes_things "$dry"; then
+    print 'No safe dry run: read the command' >$dir/title
+  elif ! (emulate -R zsh; eval "$dry") >$dir/dry 2>&1; then # with the options of a normal shell, as the command
+    print 'The dry run failed: read the command' >$dir/title
+  elif [[ ! -s $dir/dry ]]; then
+    print 'Dry run: nothing to do' >$dir/title
+  fi
+}
+
+# One frame: the box around the request, with two lights that run along its border, and color through the words
+thinking() {
+  local -F t=$1
+  local -a border stars=('·' ✢ ✶ ✻ ✽ ✻ ✶ ✢) tail=(1 95 95 95 35 35 35 94 94 94 34 34 34 96 96 36 36 36)
+  local title=" $stars[$(( int(t * 10) % 8 + 1 ))] Thinking $(printf %.1f $t)s " text=${(mr:width - 6:)request} top bottom middle
+  local -i i around=$(( 2 * width + 2 )) head=$(( int(t * 0.6 * around) )) behind
+  # Every place on the border, clockwise from the top left corner
+  border=('╭' '─' ${(s::)title} ${(s::)${(l:width - 3 - $#title::─:):-}} '╮' '│' '╯' ${(s::)${(l:width - 2::─:):-}} '╰' '│')
+  for (( i = 1; i <= around; i++ )); do
+    behind=$(( ((head - i) % (around / 2) + around / 2) % (around / 2) + 1 ))
+    border[i]=$'\e['"${tail[behind]:-90}m$border[i]"$'\e[0m'
+  done
+  for (( i = 1; i <= $#text; i++ )); do
+    middle+=$'\e['"${tail[$(( ((int(t * 40) - i) % 36 + 36) % 36 + 1 ))]:-39}m$text[i]"$'\e[0m'
+  done
+  for (( i = around - 1; i >= width + 2; i-- )); do bottom+=$border[i]; done
+  top=${(j::)border[1,width]}
+  draw "$top" "$border[around] "$'\e[35m❯\e[0m '"$middle $border[width + 1]" "$bottom"
+}
+
+# Draws lines, all as wide as the terminal, from the corner of the box down, and goes back there. The terminal shows them all at once
+draw() {
+  print -rn -- $'\e[?2026h\r'"${(pj:\r\n:)@}"$'\r' >&$tty
+  (( $# < 2 )) || print -n "\e[$(( $# - 1 ))A" >&$tty
+  print -n '\e[?2026l' >&$tty
+}
+
+# wrap size line...: sets wrapped to these lines, none longer than this size, and without the control characters that a file name can have
+wrap() {
+  local line part
+  local -i size=$1
+  shift
+  wrapped=()
+  for line in "${(@V)@}"; do
+    while (( $#line > size )); do
+      part=$line[1,size]
+      [[ $part != *' '* ]] || part="${part% *} "
+      wrapped+=("$part")
+      line=${line[$#part + 1,-1]}
+    done
+    wrapped+=("$line")
+  done
+}
+
+# result color title hint: the box with the request, the command and the lines of $body. It opens down to its size.
+# Returns 0 for y and 1 for Esc
+result() {
+  local paint=$'\e['"$1m" off=$'\e[0m' arrow=$'\e[35m→\e[0m' cross=$'\e[31m✗\e[0m' hint=" $3 " key rest line
+  local -a head shown wrapped colored
+  local -i i top=1 room open size
+  wrap $(( width - 4 )) $body
+  body=($wrapped)
+  wrap $(( width - 6 )) ${(f)cmd}
+  colored=("${(@f)$(print -rl -- $wrapped | bat --plain --language=zsh --color=always --theme=ansi)}")
+  row() { print -r -- "$paint│$off $1${(l:width - 4 - ${(m)#2}:: :):-} $paint│$off"; } # colored text, and the same plain
+  # A line of the box with a title in it: its corners, the color of the title, and the title
+  section() { print -r -- "$paint$1─"$'\e[1;'"$3m $4 $off$paint${(l:width - 5 - $#4::─:):-}$2$off"; }
+  line=${(mr:width - 4:):-❯ $request}
+  head=("$(section ╭ ╮ 35 Request)" "$(row $'\e[35m❯\e[0m'"${line#❯}" "$line")")
+  [[ -z $cmd ]] || head+=("$(section ├ ┤ 36 Command)")
+  for (( i = 1; i <= $#cmd && i <= $#wrapped; i++ )); do
+    (( i == 1 )) && line='$ ' || line='  '
+    head+=("$(row $'\e[36m'"$line$off$colored[i]" "$line$wrapped[i]")")
+  done
+  head+=("$(section ├ ┤ "$1" "$2")")
+  room=$(( LINES - $#head - 3 )) room=$(( room < 1 ? 1 : room < $#body ? room : $#body ))
+  while true; do
+    shown=($head)
+    for line in "${(@)body[top,top + room - 1]}"; do
+      rest=${line/→/$arrow}
+      shown+=("$(row "${rest/#✗/$cross}" "$line")")
+    done
+    size=$#shown
+    key=$hint
+    (( room == $#body )) || key+="· ↑↓ $top-$(( top + room - 1 )) of $#body "
+    for (( open = open ? size : 2; open <= size; open++ )); do
+      draw "${(@)shown[1,open]}" \
+        "$paint╰─$key${(l:width - 3 - $#key::─:):-}╯$off"
+      (( open == size )) || zselect -t 2
+    done
+    open=1
+    read -k1 -u $tty key
+    if [[ $key == $'\e' ]]; then
+      rest= && read -k2 -t 0.05 -u $tty rest
+      case $rest in
+        '[A' | OA) (( top > 1 )) && (( top-- )) ;;
+        '[B' | OB) (( top + room <= $#body )) && (( top++ )) ;;
+        *) return 1 ;;
+      esac
+    elif [[ $key == $'\x03' ]]; then
+      return 1
+    elif [[ $key == y ]]; then
+      return 0
+    fi
+  done
+}
+
+finish() {
+  [[ -z $pid ]] || kill $pid $(pgrep -P $pid) 2>/dev/null # Claude too
+  print -n '\r\e[J\e[A\e[?25h' >&$tty # back to the line above the box
+  stty $modes <&$tty
+  rm -rf $dir
+}
+
+zmodload zsh/datetime zsh/mathfunc zsh/zselect
+setopt extended_glob
+exec {tty}<>/dev/tty
+modes=$(stty -g <&$tty)
+dir=$(mktemp -d)
+trap finish EXIT
+read -r LINES width < <(stty size <&$tty)
+
+print >&$tty
+request=$(fzf --no-clear --disabled --print-query --query="$1" --height=4 --min-height=4 \
+  --layout=reverse --input-border=rounded --input-label=' ✻ Ask Claude ' --input-label-pos=3 --no-info --no-separator \
+  --no-scrollbar --prompt='❯ ' --pointer='' --marker='' --ghost='What do you want to do?' \
+  --color=input-border:magenta,input-label:bold:magenta,prompt:magenta,gutter:-1 </dev/null)
+(( $? < 2 )) && [[ -n ${request// /} ]] || exit 1
+
+stty -echo -icanon -isig <&$tty
+print -n '\e[?25l' >&$tty
+print -r -- "$request" >$dir/request
+work </dev/null >/dev/null 2>&1 &
+pid=$!
+began=$EPOCHREALTIME
+while kill -0 $pid 2>/dev/null; do
+  thinking $(( EPOCHREALTIME - began ))
+  key= && read -k1 -t 0.02 -u $tty key
+  [[ $key != ($'\e'|$'\x03') ]] || exit 1
+done
+pid=
+
+cmd=$(cat $dir/command 2>/dev/null)
+if [[ -z $cmd ]]; then
+  body=("${(@f)$(cat $dir/error $dir/answer)}")
+  result 31 'Claude gave no command' 'esc close'
+  exit 1
+fi
+if [[ ! -e $dir/approved ]]; then
+  body=()
+  [[ ! -s $dir/dry ]] || body=("${(@f)$(sed -e 's/ -> / → /' -e 's/^delete: /✗ /' $dir/dry)}")
+  result 33 "$(cat $dir/title 2>/dev/null || print Dry run)" 'y run · esc cancel' || exit 1
+fi
+print -r -- "$cmd"
