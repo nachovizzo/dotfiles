@@ -18,7 +18,7 @@ cat >tutor.py <<'EOF'
 #
 # Read a step, do it, go on with j. Space is the leader key, and jk or Caps Lock is Esc.
 # Nothing here matters: u undoes, and running keys_tutor again brings fresh files.
-# Lost the cursor? Cmd+1 goes to Claude, and from there Cmd+Esc comes back to the editor.
+# Lost the cursor? Cmd+1 opens Claude, or closes it when it is open. Cmd+Esc goes from Claude to the editor.
 #
 # The rule for AI keys: Space a, then c for Claude or q for Copilot. A capital is a new session.
 
@@ -122,6 +122,7 @@ def average(numbers):
 #
 #  1. Cmd+1 Claude    Cmd+2 Copilot    Cmd+3 search    Cmd+4 git
 #     Go through the four, and back with Cmd+1 and Cmd+Esc
+#     The same key again closes the side bar
 #  2. Space h, j, k and l go from here to what is on that side. Space l goes to the side bar
 
 # ---------------------------------------------------------------------------------------------
